@@ -32,13 +32,35 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
 8. perf:	性能优化	perf: 优化列表渲染速度
 9. revert:	回滚之前的提交	revert: 撤销feat: 新增登录模块
 
+请将预制体等美术资源放在Art子文件夹下！！！  
+脚本根据用途存放在Script对应子文件夹下！！  
 
 接下来是文件的详情(在每次提交完成后记得在对应的地方补充，记得在每次换行前加两个空格！！)   
 ####Script：  
   ###UI：  
-    ’  ’1.UIClick:是ui的点击交互功能的实现  
-    ’  ’2.UILookAt：使充电桩图标一直朝向UI，每个充电桩图标都带有这个东西  
+    1.UIClick:是ui的点击交互功能的实现  
+    2.UILookAt：使充电桩图标一直朝向UI，每个充电桩图标都带有这个东西  
+  ###DynamicEmission：  
+    1.DynamicEmission：动态自发光脚本，可以让物体发出高光  
+  ###Maps：  
+    1.GeoLocationPlacer：将真实世界的地理坐标（经纬度）转换为 Unity 场景中的世界坐标  
+  ###Camera：  
+    1.MapCameraController：相机控制器  
 
 ####Art：  
   ###Prefeb：  
-    ’  ’1.Charger：Charger的图标  
+    1.ChargerPrefeb：充电场和充电图标的预制模型，放在地图上简略看的  
+    2.ChargerScene：充电场的预制模型，点击图标后放大的  
+  ###Skybox：各种天空盒  
+  ###Spite：各种图标  
+  ###Model：网上下载的模型资产，需要另存为预制体再使用！！  
+  ###Meterial：  
+    1.Floor：地图的地板材质  
+    2.FuCheng：绵阳市涪城区的地图  
+    3.map：整个地图  
+    4.New Material：天空盒材质（以后不要这样命名）  
+    5.New Material 1：天空盒材质（以后不要这样命名）  
+  ###Maps：地图  
+  ###Font：字体资源  
+    1.NANODYONGSONG SDF：像素字体  
+  ###Animation：各种动画  
