@@ -1,3 +1,5 @@
+建议转换为Code模式观看  
+
 首先下载安装好git后，右键你的unity项目地址，选择git bush here
 在出来的窗口中依次输入,输完一行就按回车
 git init
