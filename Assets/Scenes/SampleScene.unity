@@ -422,7 +422,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcb73eb8fba27204ca2a77180ebca116, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 20
+  moveSpeed: 100
   sprintMultiplier: 2.5
   zoomSpeed: 50
   perspectiveFOV: {x: 15, y: 60}
