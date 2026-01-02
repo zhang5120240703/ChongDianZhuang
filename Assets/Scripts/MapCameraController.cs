@@ -23,8 +23,8 @@ public class EnhancedMapCameraController : MonoBehaviour
     [Header("旋转设置")]
     [Tooltip("鼠标旋转速度")]
     public float rotationSpeed = 2.0f;
-    [Tooltip("上下旋转角度限制")]
-    public Vector2 pitchLimit = new Vector2(-80f, 80f);
+    [Tooltip("上下旋转角度限制 (向下为负)")]
+    public Vector2 pitchLimit = new Vector2(-90f, -45f); // <--- 已修改
     [Tooltip("旋转平滑度")]
     public float rotationSmoothing = 5.0f;
 
