@@ -48,7 +48,7 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
     1.GeoLocationPlacer：将真实世界的地理坐标（经纬度）转换为 Unity 场景中的世界坐标  
   ###Camera：  
     1.MapCameraController：相机控制器  
-  ###Model:
+  ###Model:  
     1.ModelManager：管理充电场场景的缩略模型与放大的  
     2.CarParkInteractable：暂定为充电场放大后的模型交互  
 
