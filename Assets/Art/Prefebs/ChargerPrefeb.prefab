@@ -31,8 +31,72 @@ Transform:
   m_Children:
   - {fileID: 2380742296331616662}
   - {fileID: 4120006082671594605}
+  - {fileID: 7954961199922931750}
+  - {fileID: 6481805914861989075}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!1 &1421776407794415645
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6481805914861989075}
+  m_Layer: 0
+  m_Name: editModelPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6481805914861989075
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421776407794415645}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -90.50049, y: 58.252563, z: 0.000004768371}
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 6339804367388705954}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1504833740105829417
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7954961199922931750}
+  m_Layer: 0
+  m_Name: editViewPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7954961199922931750
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504833740105829417}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.89319265, y: -0.000000019386803, z: -0.000000019386803, w: 0.44967425}
+  m_LocalPosition: {x: -63, y: 1228, z: 680}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6339804367388705954}
+  m_LocalEulerAnglesHint: {x: 26.949, y: -0.007, z: -0.01}
 --- !u!1 &2271585234979304059
 GameObject:
   m_ObjectHideFlags: 0
@@ -119,8 +183,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf6b904d5315d744087e0b79582e993e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mapCameraController: {fileID: 0}
   ChargerScene: {fileID: 5689542226387517421}
   ChargerParent: {fileID: 0}
+  modelManager: {fileID: 0}
+  editViewPoint: {fileID: 0}
+  editModelPosition: {fileID: 0}
 --- !u!114 &7454709059123219264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -245,15 +313,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1263860514241823745, guid: b0e4bdb676585a34a86867b428b980da, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -90.50049
       objectReference: {fileID: 0}
     - target: {fileID: 1263860514241823745, guid: b0e4bdb676585a34a86867b428b980da, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 58.252563
       objectReference: {fileID: 0}
     - target: {fileID: 1263860514241823745, guid: b0e4bdb676585a34a86867b428b980da, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.000004768371
       objectReference: {fileID: 0}
     - target: {fileID: 1263860514241823745, guid: b0e4bdb676585a34a86867b428b980da, type: 3}
       propertyPath: m_LocalRotation.w

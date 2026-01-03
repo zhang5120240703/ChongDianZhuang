@@ -1,0 +1,150 @@
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+
+public class ModelManager : MonoBehaviour
+{
+    [Header("组件引用")]
+    public GameObject Map; // 需要隐藏的原始场景父物体
+    public List<GameObject> Chargers = new List<GameObject>();
+    public GameObject ChargerUI;
+    public Transform miniatureModel;          // 缩小的模型
+    public Camera mainCamera;                // 主摄像机
+
+    [Header("位置与视角预设")]
+    public Transform editViewPoint;           // 编辑视角的目标位置和旋转
+    public Transform editModelPosition;       // 模型在编辑模式下的目标位置、旋转和缩放
+
+    [Header("动画设置")]
+    public float transitionDuration = 1.5f;   // 移动和缩放的总时长
+
+    [Header("拖拽设置")]
+    public float dragSpeed = 2f;
+
+    private bool isInEditMode = false;
+    private Vector3 dragOffset;
+    private Plane dragPlane = new Plane(Vector3.up, Vector3.zero);
+
+    private void Start()
+    {
+        mainCamera = Camera.main;
+
+        GameObject ChargerManager = GameObject.Find("ChongdianzhuangManager");
+        foreach(Transform child in ChargerManager.transform)
+        {
+            Chargers.Add(child.gameObject);
+        }
+    }
+
+    void Update()
+    {
+        if (isInEditMode)
+        {
+            HandleDrag();
+        }
+    }
+
+
+    /// <summary>
+    /// 当图标被点击时，调用此方法开始编辑
+    /// </summary>
+    public void StartEditing()
+    {
+        if (isInEditMode) return;
+
+        isInEditMode = true; 
+
+        // 1. 隐藏原始场景和图标
+        Map.SetActive(false);
+        ChargerUI.SetActive(false);
+        foreach (GameObject charger in Chargers)
+        {
+            charger.SetActive(false);
+        }
+
+        // 2. 平滑地移动模型和摄像机
+        StartCoroutine(AnimateToEditMode());
+    }
+
+    /// <summary>
+    /// 协程：平滑地将模型和摄像机移动到编辑位置
+    /// </summary>
+    private IEnumerator AnimateToEditMode()
+    {
+        float elapsedTime = 0f;
+
+        // 记录模型的初始状态
+        Vector3 startModelPos = miniatureModel.position;
+        Quaternion startModelRot = miniatureModel.rotation;
+        Vector3 startModelScale = miniatureModel.localScale;
+
+        // 记录摄像机的初始状态
+        Vector3 startCamPos = mainCamera.transform.position;
+        Quaternion startCamRot = mainCamera.transform.rotation;
+
+        while (elapsedTime < transitionDuration)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / transitionDuration);
+
+            // 更新模型的位置、旋转和缩放
+            miniatureModel.position = Vector3.Lerp(startModelPos, editModelPosition.position, t);
+            miniatureModel.rotation = Quaternion.Lerp(startModelRot, editModelPosition.rotation, t);
+            miniatureModel.localScale = Vector3.Lerp(startModelScale, editModelPosition.localScale, t);
+
+            // 更新摄像机的位置和旋转
+            mainCamera.transform.position = Vector3.Lerp(startCamPos, editViewPoint.position, t);
+            mainCamera.transform.rotation = Quaternion.Lerp(startCamRot, editViewPoint.rotation, t);
+
+            yield return null;
+        }
+
+        // 确保最终状态完全正确
+        miniatureModel.position = editModelPosition.position;
+        miniatureModel.rotation = editModelPosition.rotation;
+        miniatureModel.localScale = editModelPosition.localScale;
+        mainCamera.transform.position = editViewPoint.position;
+        mainCamera.transform.rotation = editViewPoint.rotation;
+    }
+
+    /// <summary>
+    /// 处理模型的拖拽逻辑
+    /// </summary>
+    private void HandleDrag()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+            if (dragPlane.Raycast(ray, out float enter))
+            {
+                Vector3 hitPoint = ray.GetPoint(enter);
+                dragOffset = miniatureModel.position - hitPoint;
+            }
+        }
+        else if (Input.GetMouseButton(0))
+        {
+            Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+            if (dragPlane.Raycast(ray, out float enter))
+            {
+                Vector3 hitPoint = ray.GetPoint(enter);
+                miniatureModel.position = hitPoint + dragOffset;
+            }
+        }
+    }
+
+
+    //返回按钮的方法
+    public void ExitEditing()
+    {
+        // 这里可以添加返回逻辑，比如将模型和摄像机恢复原位
+        isInEditMode = false;
+        Map.SetActive(true);
+        GameObject ChargerManager = GameObject.Find("ChongdianzhuangManager");
+        foreach (Transform child in ChargerManager.transform)
+        {
+            Chargers.Add(child.gameObject);
+            child.gameObject.SetActive(true);
+        }
+        // ... 恢复模型和摄像机的动画 ...
+    }
+}

@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// 增强版地图摄像机控制器 (已整合模型检视模式和动态抬头限制)
+/// </summary>
 public class MapCameraController : MonoBehaviour
 {
     [Header("===== 通用设置 =====")]
@@ -13,8 +16,8 @@ public class MapCameraController : MonoBehaviour
     public float sprintMultiplier = 2.5f;
     [Tooltip("鼠标旋转速度")]
     public float rotationSpeed = 2.0f;
-    [Tooltip("上下旋转角度限制 (向下为负)")]
-    public Vector2 pitchLimit = new Vector2(-90f, -45f);
+    [Tooltip("上下旋转角度限制 (x:下限, y:上限)")]
+    public Vector2 pitchLimit = new Vector2(-90f, 44f); // 地图模式下的原始限制
     [Tooltip("旋转平滑度")]
     public float rotationSmoothing = 5.0f;
     [Tooltip("鼠标拖拽速度")]
@@ -31,6 +34,8 @@ public class MapCameraController : MonoBehaviour
     public Transform targetModel;
     [Tooltip("模型旋转/摄像机平移的中心点")]
     public Transform modelPivotPoint;
+    [Tooltip("模型检视模式下的抬头限制 (上限)")]
+    public float modelViewPitchLimit = 0f; // 模型模式下的新限制
     [Tooltip("模型旋转速度")]
     public float modelRotationSpeed = 3.0f;
     [Tooltip("摄像机平移速度")]
@@ -50,20 +55,19 @@ public class MapCameraController : MonoBehaviour
     [Tooltip("正交相机：视野大小最小值/最大值")]
     public Vector2 orthographicSize = new Vector2(5f, 100f);
 
+    // --- 私有变量 ---
     private bool isInModelEditMode = false;
-
     private Vector3 currentRotation;
     private Vector3 targetRotation;
     private bool isRotating = false;
     private Vector3 dragOrigin;
     private bool isDragging = false;
     private Plane dragPlane;
-
     private Vector3 lastMousePosition;
     private float currentModelDistance;
-
     private float targetFOV;
     private float targetOrthoSize;
+    private Vector2 originalPitchLimit; // 用于保存地图模式的原始抬头限制
 
     void Start()
     {
@@ -74,6 +78,9 @@ public class MapCameraController : MonoBehaviour
             this.enabled = false;
             return;
         }
+
+        // 保存地图模式的原始抬头限制
+        originalPitchLimit = pitchLimit;
 
         currentRotation = transform.eulerAngles;
         targetRotation = currentRotation;
@@ -142,6 +149,7 @@ public class MapCameraController : MonoBehaviour
             float mouseY = Input.GetAxis("Mouse Y") * rotationSpeed;
             targetRotation.y += mouseX;
             targetRotation.x -= mouseY;
+            // 使用当前的 pitchLimit 进行限制
             targetRotation.x = Mathf.Clamp(targetRotation.x, pitchLimit.x, pitchLimit.y);
         }
     }
@@ -304,7 +312,11 @@ public class MapCameraController : MonoBehaviour
         isInModelEditMode = true;
         currentModelDistance = (transform.position - modelPivotPoint.position).magnitude;
         lastMousePosition = Input.mousePosition;
-        Debug.Log("已进入模型检视模式。");
+
+        // 进入模型模式时，修改抬头限制
+        pitchLimit = new Vector2(pitchLimit.x, modelViewPitchLimit);
+
+        Debug.Log("已进入模型检视模式。抬头限制已修改。");
     }
 
     public void ExitModelEditMode()
@@ -316,7 +328,11 @@ public class MapCameraController : MonoBehaviour
         isRotating = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        Debug.Log("已退出模型检视模式，返回地图模式。");
+
+        // 退出模型模式时，恢复原始的抬头限制
+        pitchLimit = originalPitchLimit;
+
+        Debug.Log("已退出模型检视模式，返回地图模式。抬头限制已恢复。");
     }
     #endregion
 }
