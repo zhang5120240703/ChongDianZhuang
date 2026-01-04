@@ -42,15 +42,22 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###UI：  
     1.UIClick:是ui的点击交互功能的实现  
     2.UILookAt：使充电桩图标一直朝向UI，每个充电桩图标都带有这个东西  
+    3.MonitoringSceneInitializer：监控UI初始化脚本，与DataManager配合直接实现数据填写  
   ###DynamicEmission：  
     1.DynamicEmission：动态自发光脚本，可以让物体发出高光  
   ###Maps：  
-    1.GeoLocationPlacer：将真实世界的地理坐标（经纬度）转换为 Unity 场景中的世界坐标  
+    1.GeoLocationPlacer：将真实世界的地理坐标（经纬度）转换为 Unity 场景中的世界坐标,且可以直接通过现实世界经纬度实例化充电站  
+  ###Data：  
+    1.ChargingStationData:充电站物理数据（包括传感器数据）  
+    2.DataManager：通过api获取的数据，监控ui脚本直接获取该脚本的数据  
+    3.SensorDataDisplay：单独的传感器数据库（不确定后续需不需要充电站其他数据，故做两个）  
   ###Camera：  
     1.MapCameraController：相机控制器  
-  ###Model:
-    1.ModelManager：管理充电场场景的缩略模型与放大的  
-    2.CarParkInteractable：暂定为充电场放大后的模型交互  
+  ###Model:  
+    1.ModelManager：管理充电场场景的缩略模型与放大的   
+    2.CarParkInteractable：暂定为充电场放大后的模型交互   
+  ###Click:  
+    1.ChargingStationClickHandler:充电站的点击事件,点击后跳转至监控场景，后续要加入鼠标悬停时启用的渲染器  
 
 ####Art：  
   ###Prefeb：  
