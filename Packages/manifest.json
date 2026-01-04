@@ -2,6 +2,7 @@
   "dependencies": {
     "com.atteneder.gltfast": "https://github.com/atteneder/glTFast.git",
     "com.esri.arcgis-maps-sdk": "file:D:/arcgis-maps-sdk-unity-2.2.0.tgz",
+    "com.monitor1394.xcharts": "https://github.com/XCharts-Team/XCharts.git",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.addressables": "1.22.3",
     "com.unity.burst": "1.8.27",
