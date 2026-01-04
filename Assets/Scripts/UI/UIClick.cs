@@ -14,6 +14,7 @@ public class UIClick : MonoBehaviour,IPointerClickHandler//处理点击事件的接口
     public ModelManager modelManager;
     public Transform editViewPoint;
     public Transform editModelPosition;
+    public SceneLoaderManager sceneLoaderManager;
 
     private void Start()
     {
@@ -21,10 +22,11 @@ public class UIClick : MonoBehaviour,IPointerClickHandler//处理点击事件的接口
         editViewPoint = this.transform.parent.transform.parent.Find("editViewPoint").transform;
         mapCameraController = Camera.main.GetComponent<MapCameraController>();
         modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
+        sceneLoaderManager = GameObject.Find("SceneLoaderManager").GetComponent<SceneLoaderManager>();
     }
     public void OnPointerClick(PointerEventData eventData)
     {
-        mapCameraController.targetModel = ChargerScene.transform;
+        /*mapCameraController.targetModel = ChargerScene.transform;
 
         //更新ModelManager的状态
         modelManager.miniatureModel = ChargerScene.transform;
@@ -36,12 +38,14 @@ public class UIClick : MonoBehaviour,IPointerClickHandler//处理点击事件的接口
         modelManager.Chargers.Remove(this.transform.parent.transform.parent.gameObject);
 
         //开始放大场景模型
-        modelManager.StartEditing();
+        //modelManager.StartEditing();
 
         Vector3 ChargerPosition = this.transform.position;
         Quaternion ChargerRotation = this.transform.rotation;
         Debug.Log("图片被点击了");
-        ChargerScene.transform.localScale = new Vector3(1f, 1f, 1f);
+        ChargerScene.transform.localScale = new Vector3(1f, 1f, 1f);*/
+
+        sceneLoaderManager.LoadNextSceneAsync();
     }
 
 }
