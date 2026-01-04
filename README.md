@@ -58,6 +58,8 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
     2.CarParkInteractable：暂定为充电场放大后的模型交互   
   ###Click:  
     1.ChargingStationClickHandler:充电站的点击事件,点击后跳转至监控场景，后续要加入鼠标悬停时启用的渲染器  
+  ###Scene:  
+    1.SceneLoaderManager:处理场景切换的异步加载问题  
 
 ####Art：  
   ###Prefeb：  
@@ -76,3 +78,8 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###Font：字体资源  
     1.NANODYONGSONG SDF：像素字体  
   ###Animation：各种动画  
+  ###UI：各种UI界面  
+
+####Scene:  
+    1.ChargerScene:跳转后的场景  
+    2.MapScene：大地图场景  
