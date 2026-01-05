@@ -10,7 +10,8 @@ public class ModelManager : MonoBehaviour
     public GameObject ChargerUI;
     public Transform miniatureModel;          // 缩小的模型
     public Camera mainCamera;                // 主摄像机
-    public GameObject ReturnButton;      // 返回按钮
+    public UIManager UIManager;            // UI管理器引用
+    
 
     [Header("位置与视角预设")]
     public Transform editViewPoint;           // 编辑视角的目标位置和旋转
@@ -35,6 +36,7 @@ public class ModelManager : MonoBehaviour
 
     private void Start()
     {
+        UIManager = GameObject.Find("UIManager").GetComponent<UIManager>();
         // 健壮性检查
         if (mainCamera == null)
         {
@@ -92,7 +94,8 @@ public class ModelManager : MonoBehaviour
 
         // 3. 平滑地移动模型和摄像机到编辑位置
         StartCoroutine(AnimateToEditMode());
-        ReturnButton.SetActive(true);
+        
+        UIManager.MapToEditFrameShows();
     }
 
     //协程：平滑地将模型和摄像机移动到编辑位置
@@ -163,8 +166,6 @@ public class ModelManager : MonoBehaviour
     {
         if (!isInEditMode) return;
 
-        ReturnButton.SetActive(false);
-
         isInEditMode = false;
 
         // 1. 恢复显示原始场景和图标
@@ -177,6 +178,8 @@ public class ModelManager : MonoBehaviour
 
         // 2. 平滑地将模型和摄像机恢复到原始位置
         StartCoroutine(AnimateToOriginalMode());
+
+        UIManager.EditToMapFrameShows();
     }
 
     ///协程：平滑地将模型和摄像机恢复到原始位置
@@ -212,4 +215,6 @@ public class ModelManager : MonoBehaviour
         mainCamera.transform.position = originalCamPos;
         mainCamera.transform.rotation = originalCamRot;
     }
+
+    
 }
