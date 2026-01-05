@@ -914,7 +914,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &488498679
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1594,6 +1594,54 @@ Transform:
   - {fileID: 1076250521}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &899332633
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 899332635}
+  - component: {fileID: 899332634}
+  m_Layer: 0
+  m_Name: UIManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &899332634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 899332633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16543572136d361468d21b03432ce595, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ReturnButton: {fileID: 1936360733}
+  LeftFrame: {fileID: 488498678}
+  RightFrame: {fileID: 980580861}
+  Frame: {fileID: 1204729048}
+--- !u!4 &899332635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 899332633}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1015.78174, y: -151.99255, z: 644.99585}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &973886318
 GameObject:
   m_ObjectHideFlags: 0
@@ -1944,10 +1992,8 @@ MonoBehaviour:
   ChargerUI: {fileID: 0}
   miniatureModel: {fileID: 0}
   mainCamera: {fileID: 0}
-  ReturnButton: {fileID: 1936360733}
-  LeftFrame: {fileID: 488498678}
-  RightFrame: {fileID: 980580861}
-  Frame: {fileID: 1204729048}
+  UIManager: {fileID: 0}
+  ChargerScene: {fileID: 0}
   editViewPoint: {fileID: 0}
   editModelPosition: {fileID: 0}
   transitionDuration: 1.5
@@ -3117,3 +3163,4 @@ SceneRoots:
   - {fileID: 480165078}
   - {fileID: 1937797001}
   - {fileID: 140700183}
+  - {fileID: 899332635}
