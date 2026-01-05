@@ -32,6 +32,7 @@ public class UIClick : MonoBehaviour,IPointerClickHandler//处理点击事件的接口
         modelManager.miniatureModel = ChargerScene.transform;
         modelManager.editModelPosition = editModelPosition;
         modelManager.editViewPoint = editViewPoint;
+        modelManager.ChargerScene = this.transform.parent.transform.parent.gameObject;
 
         //删除列表中的这个充电桩
         modelManager.ChargerUI = this.gameObject;

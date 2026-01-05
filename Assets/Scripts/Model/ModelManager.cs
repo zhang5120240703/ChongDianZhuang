@@ -11,7 +11,8 @@ public class ModelManager : MonoBehaviour
     public Transform miniatureModel;          // 缩小的模型
     public Camera mainCamera;                // 主摄像机
     public UIManager UIManager;            // UI管理器引用
-    
+    public GameObject ChargerScene;
+
 
     [Header("位置与视角预设")]
     public Transform editViewPoint;           // 编辑视角的目标位置和旋转
@@ -171,11 +172,12 @@ public class ModelManager : MonoBehaviour
         // 1. 恢复显示原始场景和图标
         Map.SetActive(true);
         if (ChargerUI != null) ChargerUI.SetActive(true);
+        Chargers.Add(ChargerScene);
         foreach (GameObject charger in Chargers)
         {
             if (charger != null) charger.SetActive(true);
         }
-
+        ChargerScene = null;
         // 2. 平滑地将模型和摄像机恢复到原始位置
         StartCoroutine(AnimateToOriginalMode());
 
