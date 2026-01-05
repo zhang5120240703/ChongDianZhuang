@@ -42,6 +42,7 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###UI：  
     1.UIClick:是ui的点击交互功能的实现  
     2.UILookAt：使充电桩图标一直朝向UI，每个充电桩图标都带有这个东西  
+    4.UIManager：管理所有UI资源的控制行为  
     3.MonitoringSceneInitializer：监控UI初始化脚本，与DataManager配合直接实现数据填写  
   ###DynamicEmission：  
     1.DynamicEmission：动态自发光脚本，可以让物体发出高光  
@@ -56,8 +57,9 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###Model:  
     1.ModelManager：管理充电场场景的缩略模型与放大的   
     2.CarParkInteractable：暂定为充电场放大后的模型交互   
+    3.ChargerClick：充电场放大后点击充电桩的交互  
   ###Click:  
-    1.ChargingStationClickHandler:充电站的点击事件,点击后跳转至监控场景，后续要加入鼠标悬停时启用的渲染器  
+    
   ###Scene:  
     1.SceneLoaderManager:处理场景切换的异步加载问题  
 
@@ -65,6 +67,7 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###Prefeb：  
     1.ChargerPrefeb：充电场和充电图标的预制模型，放在地图上简略看的  
     2.ChargerScene：充电场的预制模型，点击图标后放大的  
+    3.Charger：充电桩预制模型  
   ###Skybox：各种天空盒  
   ###Spite：各种图标  
   ###Model：网上下载的模型资产，需要另存为预制体再使用！！  
