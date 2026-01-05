@@ -10,6 +10,7 @@ public class ModelManager : MonoBehaviour
     public GameObject ChargerUI;
     public Transform miniatureModel;          // 缩小的模型
     public Camera mainCamera;                // 主摄像机
+    public GameObject ReturnButton;      // 返回按钮
 
     [Header("位置与视角预设")]
     public Transform editViewPoint;           // 编辑视角的目标位置和旋转
@@ -25,14 +26,38 @@ public class ModelManager : MonoBehaviour
     private Vector3 dragOffset;
     private Plane dragPlane = new Plane(Vector3.up, Vector3.zero);
 
+    //用于保存摄像机的原始状态
+    private Vector3 originalCamPos;
+    private Quaternion originalCamRot;
+    private Vector3 originalModelPos;
+    private Quaternion originalModelRot;
+    private Vector3 originalModelScale;
+
     private void Start()
     {
-        mainCamera = Camera.main;
+        // 健壮性检查
+        if (mainCamera == null)
+        {
+            mainCamera = Camera.main;
+            if (mainCamera == null)
+            {
+                Debug.LogError("场景中没有找到主摄像机！请确保有一个摄像机标记为 'MainCamera'。");
+                this.enabled = false;
+                return;
+            }
+        }
 
         GameObject ChargerManager = GameObject.Find("ChongdianzhuangManager");
-        foreach(Transform child in ChargerManager.transform)
+        if (ChargerManager != null)
         {
-            Chargers.Add(child.gameObject);
+            foreach (Transform child in ChargerManager.transform)
+            {
+                Chargers.Add(child.gameObject);
+            }
+        }
+        else
+        {
+            Debug.LogError("未能找到名为 'ChongdianzhuangManager' 的游戏对象！");
         }
     }
 
@@ -43,42 +68,46 @@ public class ModelManager : MonoBehaviour
             HandleDrag();
         }
     }
-
-
-    /// <summary>
-    /// 当图标被点击时，调用此方法开始编辑
-    /// </summary>
+    // 当图标被点击时，调用此方法开始编辑
     public void StartEditing()
     {
         if (isInEditMode) return;
 
-        isInEditMode = true; 
+        isInEditMode = true;
 
-        // 1. 隐藏原始场景和图标
+        // 1. 【关键】在开始动画前，保存摄像机和模型的原始状态
+        originalCamPos = mainCamera.transform.position;
+        originalCamRot = mainCamera.transform.rotation;
+        originalModelPos = miniatureModel.position;
+        originalModelRot = miniatureModel.rotation;
+        originalModelScale = miniatureModel.localScale;
+
+        // 2. 隐藏原始场景和图标
         Map.SetActive(false);
-        ChargerUI.SetActive(false);
+        if (ChargerUI != null) ChargerUI.SetActive(false);
         foreach (GameObject charger in Chargers)
         {
-            charger.SetActive(false);
+            if (charger != null) charger.SetActive(false);
         }
 
-        // 2. 平滑地移动模型和摄像机
+        // 3. 平滑地移动模型和摄像机到编辑位置
         StartCoroutine(AnimateToEditMode());
+        ReturnButton.SetActive(true);
     }
 
-    /// <summary>
-    /// 协程：平滑地将模型和摄像机移动到编辑位置
-    /// </summary>
+    //协程：平滑地将模型和摄像机移动到编辑位置
     private IEnumerator AnimateToEditMode()
     {
-        float elapsedTime = 0f;
+        if (editViewPoint == null || editModelPosition == null)
+        {
+            Debug.LogError("editViewPoint 或 editModelPosition 未在 Inspector 中赋值！");
+            yield break;
+        }
 
-        // 记录模型的初始状态
+        float elapsedTime = 0f;
         Vector3 startModelPos = miniatureModel.position;
         Quaternion startModelRot = miniatureModel.rotation;
         Vector3 startModelScale = miniatureModel.localScale;
-
-        // 记录摄像机的初始状态
         Vector3 startCamPos = mainCamera.transform.position;
         Quaternion startCamRot = mainCamera.transform.rotation;
 
@@ -87,12 +116,10 @@ public class ModelManager : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, elapsedTime / transitionDuration);
 
-            // 更新模型的位置、旋转和缩放
             miniatureModel.position = Vector3.Lerp(startModelPos, editModelPosition.position, t);
             miniatureModel.rotation = Quaternion.Lerp(startModelRot, editModelPosition.rotation, t);
             miniatureModel.localScale = Vector3.Lerp(startModelScale, editModelPosition.localScale, t);
 
-            // 更新摄像机的位置和旋转
             mainCamera.transform.position = Vector3.Lerp(startCamPos, editViewPoint.position, t);
             mainCamera.transform.rotation = Quaternion.Lerp(startCamRot, editViewPoint.rotation, t);
 
@@ -107,9 +134,7 @@ public class ModelManager : MonoBehaviour
         mainCamera.transform.rotation = editViewPoint.rotation;
     }
 
-    /// <summary>
-    /// 处理模型的拖拽逻辑
-    /// </summary>
+    // 处理模型的拖拽逻辑
     private void HandleDrag()
     {
         if (Input.GetMouseButtonDown(0))
@@ -130,21 +155,61 @@ public class ModelManager : MonoBehaviour
                 miniatureModel.position = hitPoint + dragOffset;
             }
         }
+
     }
 
-
-    //返回按钮的方法
+    // 返回按钮的方法
     public void ExitEditing()
     {
-        // 这里可以添加返回逻辑，比如将模型和摄像机恢复原位
+        if (!isInEditMode) return;
+
+        ReturnButton.SetActive(false);
+
         isInEditMode = false;
+
+        // 1. 恢复显示原始场景和图标
         Map.SetActive(true);
-        GameObject ChargerManager = GameObject.Find("ChongdianzhuangManager");
-        foreach (Transform child in ChargerManager.transform)
+        if (ChargerUI != null) ChargerUI.SetActive(true);
+        foreach (GameObject charger in Chargers)
         {
-            Chargers.Add(child.gameObject);
-            child.gameObject.SetActive(true);
+            if (charger != null) charger.SetActive(true);
         }
-        // ... 恢复模型和摄像机的动画 ...
+
+        // 2. 平滑地将模型和摄像机恢复到原始位置
+        StartCoroutine(AnimateToOriginalMode());
+    }
+
+    ///协程：平滑地将模型和摄像机恢复到原始位置
+    private IEnumerator AnimateToOriginalMode()
+    {
+        float elapsedTime = 0f;
+        Vector3 startModelPos = miniatureModel.position;
+        Quaternion startModelRot = miniatureModel.rotation;
+        Vector3 startModelScale = miniatureModel.localScale;
+        Vector3 startCamPos = mainCamera.transform.position;
+        Quaternion startCamRot = mainCamera.transform.rotation;
+
+        while (elapsedTime < transitionDuration)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / transitionDuration);
+
+            // 使用之前保存的原始状态作为目标
+            miniatureModel.position = Vector3.Lerp(startModelPos, originalModelPos, t);
+            miniatureModel.rotation = Quaternion.Lerp(startModelRot, originalModelRot, t);
+            miniatureModel.localScale = Vector3.Lerp(startModelScale, originalModelScale, t);
+
+            mainCamera.transform.position = Vector3.Lerp(startCamPos, originalCamPos, t);
+            mainCamera.transform.rotation = Quaternion.Lerp(startCamRot, originalCamRot, t);
+
+            yield return null;
+        }
+
+        // 确保最终状态完全正确
+        miniatureModel.position = originalModelPos;
+        miniatureModel.rotation = originalModelRot;
+        miniatureModel.localScale = originalModelScale;
+        mainCamera.transform.position = originalCamPos;
+        mainCamera.transform.rotation = originalCamRot;
     }
 }
