@@ -8,6 +8,7 @@ public class MapCameraController : MonoBehaviour
 {
     [Header("===== 通用设置 =====")]
     public Camera cam;
+    public ModelManager modelManager;
 
     [Header("===== 地图模式设置 =====")]
     [Tooltip("基础移动速度")]
@@ -71,6 +72,7 @@ public class MapCameraController : MonoBehaviour
 
     void Start()
     {
+        modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
         cam = GetComponent<Camera>();
         if (cam == null)
         {
@@ -103,6 +105,12 @@ public class MapCameraController : MonoBehaviour
 
     void Update()
     {
+        //如果处于充电桩特写模式，则不响应其他输入
+        if (modelManager.isInChargerFocus)
+        {
+            return;
+        }
+
         if (isInModelEditMode)
         {
             HandleModelEditInput();
@@ -111,7 +119,6 @@ public class MapCameraController : MonoBehaviour
         {
             HandleMapInput();
         }
-
         ApplySmoothZoom();
         if (!isInModelEditMode)
         {

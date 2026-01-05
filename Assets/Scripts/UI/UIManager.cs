@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class UIManager : MonoBehaviour
 {
-    public GameObject ReturnButton;      // 返回按钮
+    public GameObject ReturnMapButton;      // 返回地图按钮
+    public GameObject ReturnEditButton;     //返回编辑模式按钮
     public GameObject LeftFrame;
     public GameObject RightFrame;
     public GameObject Frame;
@@ -16,7 +17,7 @@ public class UIManager : MonoBehaviour
         LeftFrame.SetActive(false);
         RightFrame.SetActive(false);
         Frame.SetActive(true);
-        ReturnButton.SetActive(false);
+        ReturnMapButton.SetActive(false);
     }
 
     //地图模式切换到编辑模式时调用此方法
@@ -25,6 +26,20 @@ public class UIManager : MonoBehaviour
         LeftFrame.SetActive(true);
         RightFrame.SetActive(true);
         Frame.SetActive(false);
-        ReturnButton.SetActive(true);
+        ReturnMapButton.SetActive(true);
+    }
+
+    //从充电桩特写到充电场景编辑模式时调用此方法
+    public void ChargerToEditFrameShows()
+    {
+        ReturnMapButton.SetActive(true);
+        ReturnEditButton.SetActive(false);
+    }
+
+    //从充电场景编辑模式到充电桩特写时调用此方法
+    public void EditToChargerFrameShows()
+    {
+        ReturnMapButton.SetActive(false);
+        ReturnEditButton.SetActive(true);
     }
 }

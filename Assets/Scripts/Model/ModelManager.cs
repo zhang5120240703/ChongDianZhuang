@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UIElements;
 
 public class ModelManager : MonoBehaviour
 {
@@ -12,11 +13,23 @@ public class ModelManager : MonoBehaviour
     public Camera mainCamera;                // 主摄像机
     public UIManager UIManager;            // UI管理器引用
     public GameObject ChargerScene;
+    public Camera chargerFocusCamera; // 副摄像机
 
 
     [Header("位置与视角预设")]
     public Transform editViewPoint;           // 编辑视角的目标位置和旋转
     public Transform editModelPosition;       // 模型在编辑模式下的目标位置、旋转和缩放
+
+    [Header("充电桩特写设置")]
+    public float chargerFocusDuration = 1.0f; // 特写镜头的过渡时间
+    public AnimationCurve focusMovementCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
+    public Quaternion Target;
+
+    // 用于存储特写镜头的状态
+    public bool isInChargerFocus = false;
+    private Vector3 originalCamPosForFocus;
+    private Quaternion originalCamRotForFocus;
+
 
     [Header("动画设置")]
     public float transitionDuration = 1.5f;   // 移动和缩放的总时长
@@ -66,7 +79,7 @@ public class ModelManager : MonoBehaviour
 
     void Update()
     {
-        if (isInEditMode)
+        if (isInEditMode&&!isInChargerFocus)
         {
             HandleDrag();
         }
@@ -78,14 +91,14 @@ public class ModelManager : MonoBehaviour
 
         isInEditMode = true;
 
-        // 1. 【关键】在开始动画前，保存摄像机和模型的原始状态
+        //保存摄像机和模型的原始状态
         originalCamPos = mainCamera.transform.position;
         originalCamRot = mainCamera.transform.rotation;
         originalModelPos = miniatureModel.position;
         originalModelRot = miniatureModel.rotation;
         originalModelScale = miniatureModel.localScale;
 
-        // 2. 隐藏原始场景和图标
+        //隐藏原始场景和图标
         Map.SetActive(false);
         if (ChargerUI != null) ChargerUI.SetActive(false);
         foreach (GameObject charger in Chargers)
@@ -93,49 +106,28 @@ public class ModelManager : MonoBehaviour
             if (charger != null) charger.SetActive(false);
         }
 
-        // 3. 平滑地移动模型和摄像机到编辑位置
-        StartCoroutine(AnimateToEditMode());
-        
+        //调用新的通用协程来移动摄像机
+        StartCoroutine(MoveCamera(
+            mainCamera.transform.position,
+            mainCamera.transform.rotation,
+            editViewPoint.position,
+            editViewPoint.rotation,
+            transitionDuration, // 使用为编辑模式定义的时间
+            AnimationCurve.EaseInOut(0, 0, 1, 1) //定义一个专门的缓动曲线
+        ));
+
+        //调用新的通用协程来移动和缩放模型
+        StartCoroutine(MoveAndScaleModel(
+            miniatureModel.position,
+            miniatureModel.rotation,
+            miniatureModel.localScale,
+            editModelPosition.position,
+            editModelPosition.rotation,
+            editModelPosition.localScale,
+            transitionDuration
+        ));
+
         UIManager.MapToEditFrameShows();
-    }
-
-    //协程：平滑地将模型和摄像机移动到编辑位置
-    private IEnumerator AnimateToEditMode()
-    {
-        if (editViewPoint == null || editModelPosition == null)
-        {
-            Debug.LogError("editViewPoint 或 editModelPosition 未在 Inspector 中赋值！");
-            yield break;
-        }
-
-        float elapsedTime = 0f;
-        Vector3 startModelPos = miniatureModel.position;
-        Quaternion startModelRot = miniatureModel.rotation;
-        Vector3 startModelScale = miniatureModel.localScale;
-        Vector3 startCamPos = mainCamera.transform.position;
-        Quaternion startCamRot = mainCamera.transform.rotation;
-
-        while (elapsedTime < transitionDuration)
-        {
-            elapsedTime += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / transitionDuration);
-
-            miniatureModel.position = Vector3.Lerp(startModelPos, editModelPosition.position, t);
-            miniatureModel.rotation = Quaternion.Lerp(startModelRot, editModelPosition.rotation, t);
-            miniatureModel.localScale = Vector3.Lerp(startModelScale, editModelPosition.localScale, t);
-
-            mainCamera.transform.position = Vector3.Lerp(startCamPos, editViewPoint.position, t);
-            mainCamera.transform.rotation = Quaternion.Lerp(startCamRot, editViewPoint.rotation, t);
-
-            yield return null;
-        }
-
-        // 确保最终状态完全正确
-        miniatureModel.position = editModelPosition.position;
-        miniatureModel.rotation = editModelPosition.rotation;
-        miniatureModel.localScale = editModelPosition.localScale;
-        mainCamera.transform.position = editViewPoint.position;
-        mainCamera.transform.rotation = editViewPoint.rotation;
     }
 
     // 处理模型的拖拽逻辑
@@ -169,7 +161,7 @@ public class ModelManager : MonoBehaviour
 
         isInEditMode = false;
 
-        // 1. 恢复显示原始场景和图标
+        //恢复显示原始场景和图标
         Map.SetActive(true);
         if (ChargerUI != null) ChargerUI.SetActive(true);
         Chargers.Add(ChargerScene);
@@ -178,45 +170,134 @@ public class ModelManager : MonoBehaviour
             if (charger != null) charger.SetActive(true);
         }
         ChargerScene = null;
-        // 2. 平滑地将模型和摄像机恢复到原始位置
-        StartCoroutine(AnimateToOriginalMode());
+
+        //调用新的通用协程来移动摄像机
+        StartCoroutine(MoveCamera(
+            mainCamera.transform.position,
+            mainCamera.transform.rotation,
+            originalCamPos,
+            originalCamRot,
+            transitionDuration, // 使用为编辑模式定义的时间
+            AnimationCurve.EaseInOut(0, 0, 1, 1)
+        ));
+
+        //调用新的通用协程来移动和缩放模型
+        StartCoroutine(MoveAndScaleModel(
+            miniatureModel.position,
+            miniatureModel.rotation,
+            miniatureModel.localScale,
+            originalModelPos,
+            originalModelRot,
+            originalModelScale,
+            transitionDuration
+        ));
 
         UIManager.EditToMapFrameShows();
     }
 
-    ///协程：平滑地将模型和摄像机恢复到原始位置
-    private IEnumerator AnimateToOriginalMode()
+
+    //进入充电桩特写状态
+    public void EnterChargerFocus(Transform cameraDestination, Transform lookAtTarget)
+    {
+        if (isInChargerFocus) return;
+
+        isInChargerFocus = true;
+
+        //保存摄像机的原始状态，以便返回
+        originalCamPosForFocus = mainCamera.transform.position;
+        originalCamRotForFocus = mainCamera.transform.rotation;
+
+        //计算摄像机的目标旋转
+        //Quaternion destinationRotation = Quaternion.LookRotation(lookAtTarget.position - cameraDestination.position);
+
+        //开始平滑移动协程
+        StartCoroutine(MoveCamera(
+            mainCamera.transform.position,
+            mainCamera.transform.rotation,
+            cameraDestination.position,
+            Target,
+            chargerFocusDuration,
+            focusMovementCurve
+        ));
+
+        UIManager.EditToChargerFrameShows();
+    }
+
+    public void ExitChargerFocus()
+    {
+        if (!isInChargerFocus) return;
+
+        isInChargerFocus = false;
+
+        // 开始平滑移动协程，返回原始位置
+        StartCoroutine(MoveCamera(
+            mainCamera.transform.position,
+            mainCamera.transform.rotation,
+            originalCamPosForFocus,
+            originalCamRotForFocus,
+            chargerFocusDuration,
+            focusMovementCurve
+        ));
+
+        UIManager.ChargerToEditFrameShows();
+    }
+
+    //一个通用的摄像机移动协程
+    private IEnumerator MoveCamera(
+        Vector3 startPos,
+        Quaternion startRot,
+        Vector3 endPos,
+        Quaternion endRot,
+        float duration,
+        AnimationCurve curve
+    )
     {
         float elapsedTime = 0f;
-        Vector3 startModelPos = miniatureModel.position;
-        Quaternion startModelRot = miniatureModel.rotation;
-        Vector3 startModelScale = miniatureModel.localScale;
-        Vector3 startCamPos = mainCamera.transform.position;
-        Quaternion startCamRot = mainCamera.transform.rotation;
 
-        while (elapsedTime < transitionDuration)
+        while (elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / transitionDuration);
+            float t = curve.Evaluate(elapsedTime / duration);
 
-            // 使用之前保存的原始状态作为目标
-            miniatureModel.position = Vector3.Lerp(startModelPos, originalModelPos, t);
-            miniatureModel.rotation = Quaternion.Lerp(startModelRot, originalModelRot, t);
-            miniatureModel.localScale = Vector3.Lerp(startModelScale, originalModelScale, t);
-
-            mainCamera.transform.position = Vector3.Lerp(startCamPos, originalCamPos, t);
-            mainCamera.transform.rotation = Quaternion.Lerp(startCamRot, originalCamRot, t);
+            mainCamera.transform.position = Vector3.Lerp(startPos, endPos, t);
+            mainCamera.transform.rotation = Quaternion.Lerp(startRot, endRot, t);
 
             yield return null;
         }
 
-        // 确保最终状态完全正确
-        miniatureModel.position = originalModelPos;
-        miniatureModel.rotation = originalModelRot;
-        miniatureModel.localScale = originalModelScale;
-        mainCamera.transform.position = originalCamPos;
-        mainCamera.transform.rotation = originalCamRot;
+        // 确保摄像机精确到达目标位置
+        mainCamera.transform.position = endPos;
+        mainCamera.transform.rotation = endRot;
     }
 
-    
+    // 一个通用的模型移动和缩放协程
+    private IEnumerator MoveAndScaleModel(
+        Vector3 startPos,
+        Quaternion startRot,
+        Vector3 startScale,
+        Vector3 endPos,
+        Quaternion endRot,
+        Vector3 endScale,
+        float duration
+    )
+    {
+        float elapsedTime = 0f;
+
+        while (elapsedTime < duration)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / duration);
+
+            miniatureModel.position = Vector3.Lerp(startPos, endPos, t);
+            miniatureModel.rotation = Quaternion.Lerp(startRot, endRot, t);
+            miniatureModel.localScale = Vector3.Lerp(startScale, endScale, t);
+
+            yield return null;
+        }
+
+        // 确保模型精确到达目标状态
+        miniatureModel.position = endPos;
+        miniatureModel.rotation = endRot;
+        miniatureModel.localScale = endScale;
+    }
 }
