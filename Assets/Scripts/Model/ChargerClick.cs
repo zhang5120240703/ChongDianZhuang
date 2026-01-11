@@ -3,8 +3,8 @@ using UnityEngine.EventSystems;
 
 public class ChargerClick : MonoBehaviour, IPointerClickHandler
 {
-    // 在 Inspector 中拖拽你的 ModelManager 对象到这里
     public ModelManager modelManager;
+    public SensorDataDisplay sensorDataDisplay;
 
     [Header("聚焦目标点设置")]
     [Tooltip("摄像机将移动到的位置")]
@@ -16,9 +16,16 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     // 【新增】用于在脚本内部管理聚焦状态
     private bool isFocused = false;
 
+    [Header("充电桩枪ID配置【必填】")]
+    public string gunID = "CZ-01";  // 当前充电桩对应的枪编号 CZ-01/CZ-02/CZ-03 手动填写
+    private StationDataGenerate dataGenerate; // 全局模拟数据脚本
+    private ChargingGun clickGun; // 当前点击的充电桩对应的数据
+    // ======================== 【新增 - GunClickManager核心代码 结束】 ========================
+
     void Start()
     {
         modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
+        sensorDataDisplay = this.GetComponent<SensorDataDisplay>();
 
         // 自动查找目标点（如果在 Inspector 中未指定）
         if (cameraDestination == null)
@@ -38,6 +45,17 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
                 lookAtTarget = this.transform; // 如果找不到，就看向物体自身
             }
         }
+
+        // 自动获取全局的模拟数据生成脚本，不用手动拖拽
+        if (dataGenerate == null)
+        {
+            dataGenerate = FindObjectOfType<StationDataGenerate>();
+        }
+        // 给模型自动加碰撞体，确保能点击到（防止点不到的BUG）
+        if (GetComponent<Collider>() == null)
+        {
+            gameObject.AddComponent<MeshCollider>().convex = true;
+        }
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -45,5 +63,17 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
         modelManager.Target = cameraDestination.rotation;
         modelManager.EnterChargerFocus(cameraDestination, lookAtTarget);
         isFocused = true;
+
+        // 找到当前点击的充电桩 对应的 模拟数据
+        if (dataGenerate != null && dataGenerate.stationData != null)
+        {
+            clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
+            if (clickGun != null)
+            {
+                Debug.Log("选中充电桩：" + gunID + " 状态：" + clickGun.status);
+                // 把匹配到的枪数据传给你的SensorDataDisplay显示详情
+                sensorDataDisplay.ShowGunDetail(clickGun);
+            }
+        }
     }
 }
