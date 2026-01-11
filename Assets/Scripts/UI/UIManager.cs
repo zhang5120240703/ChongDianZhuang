@@ -11,6 +11,8 @@ public class UIManager : MonoBehaviour
     public GameObject ChargerStationFrame;
     public GameObject Frame;
 
+    public GameObject ChargerCanvans;
+
 
     //编辑模式切换到地图模式时调用此方法
     public void EditToMapFrameShows()
@@ -36,6 +38,8 @@ public class UIManager : MonoBehaviour
         ChargerStationFrame.SetActive(true);
         LeftFrame.SetActive(false);
         RightFrame.SetActive(false);
+        ChargerCanvans.SetActive(false);
+        ChargerCanvans = null;
     }
 
     //从充电场景编辑模式到充电桩特写时调用此方法
@@ -46,5 +50,6 @@ public class UIManager : MonoBehaviour
         ChargerStationFrame.SetActive(false);
         LeftFrame.SetActive(true);
         RightFrame.SetActive(true);
+        ChargerCanvans.SetActive(true);
     }
 }

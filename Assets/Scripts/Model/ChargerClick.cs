@@ -5,6 +5,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
 {
     public ModelManager modelManager;
     public SensorDataDisplay sensorDataDisplay;
+    public UIManager UIManager;
 
     [Header("聚焦目标点设置")]
     [Tooltip("摄像机将移动到的位置")]
@@ -17,15 +18,15 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     private bool isFocused = false;
 
     [Header("充电桩枪ID配置【必填】")]
-    public string gunID = "CZ-01";  // 当前充电桩对应的枪编号 CZ-01/CZ-02/CZ-03 手动填写
+    public string gunID = "CZ-01";  
     private StationDataGenerate dataGenerate; // 全局模拟数据脚本
     private ChargingGun clickGun; // 当前点击的充电桩对应的数据
-    // ======================== 【新增 - GunClickManager核心代码 结束】 ========================
 
     void Start()
     {
         modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
         sensorDataDisplay = this.GetComponent<SensorDataDisplay>();
+        UIManager = GameObject.Find("UIManager").GetComponent<UIManager>();
 
         // 自动查找目标点（如果在 Inspector 中未指定）
         if (cameraDestination == null)
@@ -61,8 +62,10 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         modelManager.Target = cameraDestination.rotation;
+        UIManager.ChargerCanvans = this.transform.Find("Canvas").gameObject;
         modelManager.EnterChargerFocus(cameraDestination, lookAtTarget);
         isFocused = true;
+        
 
         // 找到当前点击的充电桩 对应的 模拟数据
         if (dataGenerate != null && dataGenerate.stationData != null)
