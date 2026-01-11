@@ -49,9 +49,16 @@ git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
   ###Maps：  
     1.GeoLocationPlacer：将真实世界的地理坐标（经纬度）转换为 Unity 场景中的世界坐标,且可以直接通过现实世界经纬度实例化充电站  
   ###Data：  
-    1.ChargingStationData:充电站物理数据（包括传感器数据）  
-    2.DataManager：通过api获取的数据，监控ui脚本直接获取该脚本的数据  
-    3.SensorDataDisplay：单独的传感器数据库（不确定后续需不需要充电站其他数据，故做两个）  
+    ##UIData：  
+      1.AverageHealth：平均健康值的UI显示脚本  
+      2.ChargerCount：充电桩总数的UI显示脚本  
+      3.DangerousChargers：不健康充电桩数量的UI显示脚本  
+      4.FailureRepairRate：故障修复率的UI显示脚本  
+      5.OutOjWarrantyCharger：脱保充电桩占比  
+      6.StationDataGenerate：每个充电桩的随机模拟数据  
+    ##
+    1.DataManager：通过api获取的数据，监控ui脚本直接获取该脚本的数据  
+    2.SensorDataDisplay：单独的传感器数据库（不确定后续需不需要充电站其他数据，故做两个）  
   ###Camera：  
     1.MapCameraController：相机控制器  
   ###Model:  
