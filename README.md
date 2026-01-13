@@ -4,7 +4,7 @@
 在出来的窗口中依次输入,输完一行就按回车
 git init
 git lfs install
-git remote add origin https://github.com/zhang5120240703/TiaoZhanBei_Competition
+git remote add origin https://github.com/zhang5120240703/ChongDianZhuang
 然后重启Visual Studio，选择上方导航栏中的git-提交或储存-查看全部提交-传入那一行的拉取
 
 
