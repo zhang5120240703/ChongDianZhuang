@@ -19,7 +19,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
 
     [Header("绑定充电枪ID（必填）")]
     public string gunID = "CZ-01";  
-    private StationDataGenerate dataGenerate; // 全局模拟数据脚本
+    private StationDataGenerate dataGenerate; // ȫ��ģ�����ݽű�
     private ChargingGun clickGun; // 当前点击的充电桩对应的枪数据
     private SensorData clickSensorData; // 当前点击的充电桩对应的传感器数据
 
@@ -29,7 +29,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
         sensorDataDisplay = this.GetComponent<SensorDataDisplay>();
         UIManager = GameObject.Find("UIManager").GetComponent<UIManager>();
 
-        // 自动查找目标点（如果在 Inspector 中未指定）
+        // �Զ�����Ŀ��㣨����� Inspector ��δָ����
         if (cameraDestination == null)
         {
             cameraDestination = transform.Find("ChargerCameraPoint");
@@ -73,7 +73,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
         isFocused = true;
         
 
-        // 找到当前点击的充电桩 对应的 模拟数据
+        // �ҵ���ǰ����ĳ��׮ ��Ӧ�� ģ������
         if (dataGenerate != null && dataGenerate.allSingleChargerData != null)
         {
             // 通过 ID 查找完整的单一充电桩数据（包含枪数据和传感器数据）
@@ -89,14 +89,16 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
                 sensorDataDisplay.ShowGunDetail(clickGun, clickSensorData);
             }
             else
+        {
+                // ���ֻ�ҵ��� Guns �б�������ݣ����߼����ݣ�
+            clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
+            if (clickGun != null)
             {
-                // 如果只找到了 Guns 列表里的数据（旧逻辑兼容）
-                clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
-                if (clickGun != null)
-                {
-                    sensorDataDisplay.ShowGunDetail(clickGun);
-                }
+                Debug.Log("ѡ�г��׮��" + gunID + " ״̬��" + clickGun.status);
+                // ��ƥ�䵽��ǹ���ݴ������SensorDataDisplay��ʾ����
+                sensorDataDisplay.ShowGunDetail(clickGun);
             }
         }
     }
+}
 }

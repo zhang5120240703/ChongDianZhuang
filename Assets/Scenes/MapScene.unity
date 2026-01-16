@@ -833,6 +833,19 @@ MonoBehaviour:
       power: 0
       energyTotal: 0
     guns: []
+    sensorData:
+      temperature: 0
+      humidity: 0
+      moisture: 0
+      airPressure: 0
+      smokeDensity: 0
+      noiseLevel: 0
+    currentOrder:
+      orderID: 
+      userID: 
+      chargedEnergy: 0
+      amount: 0
+    faultRecords: []
   gunCount: 6
   allSingleChargerData: []
 --- !u!1 &142965692
