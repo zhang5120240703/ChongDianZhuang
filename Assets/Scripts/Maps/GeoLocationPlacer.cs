@@ -14,7 +14,7 @@ public class GeoLocationPlacer : MonoBehaviour
     public Terrain targetTerrain;
 
     [Header("地理参考点")]
-    public GeoReferencePoint bottomLeftRef;  // 左下角参考点
+    public GeoReferencePoint bottomLeftRef;  // 左下角参考点 1
     public GeoReferencePoint topRightRef;    // 右上角参考点
 
     [Header("预制体设置")]
