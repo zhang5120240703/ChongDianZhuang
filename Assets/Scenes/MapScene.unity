@@ -791,7 +791,7 @@ GameObject:
   - component: {fileID: 140700183}
   - component: {fileID: 140700184}
   m_Layer: 0
-  m_Name: ChargerParent
+  m_Name: StationDataGenerate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
