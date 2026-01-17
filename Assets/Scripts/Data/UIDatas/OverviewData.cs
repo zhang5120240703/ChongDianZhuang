@@ -32,7 +32,7 @@ public class OverviewData : MonoBehaviour
             ModelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
 
         if (StationDataGenerate == null)
-            StationDataGenerate = GameObject.Find("ChargerParent").GetComponent<StationDataGenerate>();
+            StationDataGenerate = GameObject.Find("StationDataGenerate").GetComponent<StationDataGenerate>();
     }
 
     private void Update()

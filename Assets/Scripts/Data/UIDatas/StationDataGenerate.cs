@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 [Serializable]
@@ -73,7 +72,7 @@ public class FaultRecord
     public string severity; // 严重程度
 }
 
-// ========== 【新增核心类】单桩完整数据封装 → 每个桩绑定一份，独立不重复 ==========
+// ========== 【核心类】单桩完整数据封装 → 每个桩绑定一份，独立不重复 ==========
 [System.Serializable]
 public class SingleChargerAllData
 {
@@ -82,14 +81,14 @@ public class SingleChargerAllData
     public List<FaultRecord> faultData;  // 当前桩的专属故障记录
 }
 
-//自动生成模拟数据的脚本 - 生成【每个桩的独立数据】
+//自动生成模拟数据的脚本 - 生成【每个桩的独立数据】+ 单场站数据支持
 public class StationDataGenerate : MonoBehaviour
 {
     public ChargingStationData stationData; // 充电站全局汇总数据
     public int gunCount = 8; // 你的充电桩总数，填多少生成多少份独立数据
     public List<SingleChargerAllData> allSingleChargerData; // 所有桩的独立数据列表【核心】
 
-    // ====== 新增：传感器合理区间配置 (可在面板调节，一目了然) ======
+    // ====== 传感器合理区间配置 (可在面板调节，一目了然) ======
     [Header("传感器数值安全区间")]
     public float tempMin = 26f; public float tempMax = 40f;
     public float humiMin = 40f; public float humiMax = 70f;
@@ -130,7 +129,7 @@ public class StationDataGenerate : MonoBehaviour
                 singleData.sensorData.airPressure += UnityEngine.Random.Range(-0.5f, 0.5f);
                 singleData.sensorData.noiseLevel += UnityEngine.Random.Range(-0.3f, 0.3f);
 
-                // ========== 核心修复：数值区间锁定，彻底解决负数问题 ==========
+                // 数值区间锁定，彻底解决负数问题
                 singleData.sensorData.temperature = Mathf.Clamp(singleData.sensorData.temperature, tempMin, tempMax);
                 singleData.sensorData.humidity = Mathf.Clamp(singleData.sensorData.humidity, humiMin, humiMax);
                 singleData.sensorData.smokeDensity = Mathf.Clamp(singleData.sensorData.smokeDensity, smokeMin, smokeMax);
@@ -181,7 +180,7 @@ public class StationDataGenerate : MonoBehaviour
             singleData.gunData.connectorType = UnityEngine.Random.Range(1, 3) == 1 ? "国标直流快充" : "交流慢充";
             singleData.gunData.currentPower = singleData.gunData.status.Contains("正常") ? UnityEngine.Random.Range(15, 60) : 0;
 
-            // ===== 3.2 单桩专属传感器数据 - 独立随机，每个桩温湿度/烟雾都不同 =====
+            // ===== 3.2 单桩专属传感器数据 - 独立随机 =====
             singleData.sensorData = new SensorData();
             singleData.sensorData.temperature = UnityEngine.Random.Range(tempMin, tempMax);
             singleData.sensorData.humidity = UnityEngine.Random.Range(humiMin, humiMax);

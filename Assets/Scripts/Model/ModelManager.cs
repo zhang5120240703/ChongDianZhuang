@@ -15,7 +15,6 @@ public class ModelManager : MonoBehaviour
     public GameObject ChargerScene;
     public Camera chargerFocusCamera; // 副摄像机
 
-
     [Header("位置与视角预设")]
     public Transform editViewPoint;           // 编辑视角的目标位置和旋转
     public Transform editModelPosition;       // 模型在编辑模式下的目标位置、旋转和缩放
@@ -29,7 +28,6 @@ public class ModelManager : MonoBehaviour
     public bool isInChargerFocus = false;
     private Vector3 originalCamPosForFocus;
     private Quaternion originalCamRotForFocus;
-
 
     [Header("动画设置")]
     public float transitionDuration = 1.5f;   // 移动和缩放的总时长
@@ -79,7 +77,7 @@ public class ModelManager : MonoBehaviour
 
     void Update()
     {
-        if (isInEditMode&&!isInChargerFocus)
+        if (isInEditMode && !isInChargerFocus)
         {
             HandleDrag();
         }
@@ -127,7 +125,9 @@ public class ModelManager : MonoBehaviour
             transitionDuration
         ));
 
-        UIManager.MapToEditFrameShows();
+        // ========== 仅增加这行空值判断，其余不变 ==========
+        if (UIManager != null)
+            UIManager.MapToEditFrameShows();
     }
 
     // 处理模型的拖拽逻辑
@@ -195,7 +195,6 @@ public class ModelManager : MonoBehaviour
         UIManager.EditToMapFrameShows();
     }
 
-
     //进入充电桩特写状态
     public void EnterChargerFocus(Transform cameraDestination, Transform lookAtTarget)
     {
@@ -206,9 +205,6 @@ public class ModelManager : MonoBehaviour
         //保存摄像机的原始状态，以便返回
         originalCamPosForFocus = mainCamera.transform.position;
         originalCamRotForFocus = mainCamera.transform.rotation;
-
-        //计算摄像机的目标旋转
-        //Quaternion destinationRotation = Quaternion.LookRotation(lookAtTarget.position - cameraDestination.position);
 
         //开始平滑移动协程
         StartCoroutine(MoveCamera(

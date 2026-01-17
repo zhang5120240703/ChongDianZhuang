@@ -8,26 +8,41 @@ public class UIManager : MonoBehaviour
     public GameObject ReturnEditButton;     //返回编辑模式按钮
     public GameObject LeftFrame;
     public GameObject RightFrame;
-    public GameObject ChargerStationFrame;
+    public GameObject ChargerStationLeftFrame;
+    public GameObject ChargerStationRightFrame;
     public GameObject Frame;
 
     public GameObject ChargerCanvans;
 
+    public ChargingFieldData chargingFieldData = null;
 
     //编辑模式切换到地图模式时调用此方法
     public void EditToMapFrameShows()
     {
-        ChargerStationFrame.SetActive(false);
+        ChargerStationLeftFrame.SetActive(false);
+        ChargerStationRightFrame.SetActive(false);
         Frame.SetActive(true);
         ReturnMapButton.SetActive(false);
+        if (chargingFieldData != null)
+        {
+            chargingFieldData.isUIBinded = false; // 重置绑定标记
+            chargingFieldData = null;
+        }
     }
 
     //地图模式切换到编辑模式时调用此方法
     public void MapToEditFrameShows()
     {
-        ChargerStationFrame.SetActive(true);
+        ChargerStationLeftFrame.SetActive(true);
+        ChargerStationRightFrame.SetActive(true);
         Frame.SetActive(false);
         ReturnMapButton.SetActive(true);
+        // ========== 核心修复：增加空值判断，避免空指针报错 ==========
+        if (chargingFieldData != null)
+        {
+            chargingFieldData.AutoBindUI();  // 绑定UI
+            chargingFieldData.FillFieldDataToUI(); // 填充数据
+        }
     }
 
     //从充电桩特写到充电场景编辑模式时调用此方法
@@ -35,10 +50,11 @@ public class UIManager : MonoBehaviour
     {
         ReturnMapButton.SetActive(true);
         ReturnEditButton.SetActive(false);
-        ChargerStationFrame.SetActive(true);
+        ChargerStationLeftFrame.SetActive(true);
+        ChargerStationRightFrame.SetActive(true);
         LeftFrame.SetActive(false);
         RightFrame.SetActive(false);
-        ChargerCanvans.SetActive(false);
+        if (ChargerCanvans != null) ChargerCanvans.SetActive(false);
         ChargerCanvans = null;
     }
 
@@ -47,9 +63,10 @@ public class UIManager : MonoBehaviour
     {
         ReturnMapButton.SetActive(false);
         ReturnEditButton.SetActive(true);
-        ChargerStationFrame.SetActive(false);
+        ChargerStationLeftFrame.SetActive(false);
+        ChargerStationRightFrame.SetActive(false);
         LeftFrame.SetActive(true);
         RightFrame.SetActive(true);
-        ChargerCanvans.SetActive(true);
+        if (ChargerCanvans != null) ChargerCanvans.SetActive(true);
     }
 }
