@@ -10,98 +10,98 @@ public class SensorDataDisplay : MonoBehaviour
     public Image statusIndicator;
     public Slider valueSlider;
 
-    [Header("����������")]
+    [Header("传感器配置参数")]
     public string sensorUnit = "";
     public float minValue = 0f;
     public float maxValue = 100f;
     public float warningThreshold = 80f;
     public float dangerThreshold = 90f;
 
-    [Header("������Ϣ")]
+    [Header("充电枪信息文本")]
     public TMP_Text txt_gunID;
     public TMP_Text txt_gunStatus;
     public TMP_Text txt_connectorType;
     public TMP_Text txt_currentPower;
 
-    [Header("����������� (Receiverģʽ)")]
-    public ChargerSensorDataReceiver recv_temperature;   // �¶�
-    public ChargerSensorDataReceiver recv_humidity;      // ʪ��
-    public ChargerSensorDataReceiver recv_airPressure;   // ��ѹ
+    [Header("环境传感器接收器 (Receiver模式)")]
+    public ChargerSensorDataReceiver recv_temperature;   // 温度
+    public ChargerSensorDataReceiver recv_humidity;      // 湿度
+    public ChargerSensorDataReceiver recv_airPressure;   // 气压
 
-    [Header("�Ҳ��������� (Receiverģʽ)")]
-    public ChargerSensorDataReceiver recv_smokeDensity;  // ����Ũ��
-    public ChargerSensorDataReceiver recv_noiseLevel;    // ����ˮƽ
-    public ChargerSensorDataReceiver recv_moistureData;  // ��ˮ
+    [Header("安全传感器接收器 (Receiver模式)")]
+    public ChargerSensorDataReceiver recv_smokeDensity;  // 烟雾浓度
+    public ChargerSensorDataReceiver recv_noiseLevel;    // 噪音水平
+    public ChargerSensorDataReceiver recv_moistureData;  // 浸水数据
 
-    // �Զ��޸� UI ���߼�
+    // 自动绑定 UI 核心逻辑
     void Start()
     {
-        // �����Զ��� UI
+        // 执行自动绑定 UI
         AutoBindUI();
     }
 
     void AutoBindUI()
     {
-        Debug.Log($"[SensorDataDisplay] {name} ��ʼ�Զ��� UI...");
-        
-        // 1. ���һ�󶨺�����Ϣ (ͨ���ڳ��׮����)
+        Debug.Log($"[SensorDataDisplay] {name} 开始自动绑定 UI...");
+
+        // 1. 绑定充电枪基础信息 (通过子物体名称匹配)
         BindOrFind(ref txt_gunID, "ID");
         BindOrFind(ref txt_gunStatus, "Status");
         BindOrFind(ref txt_connectorType, "CurrentType");
         BindOrFind(ref txt_currentPower, "CurrentPower");
 
-        // 2. ����������� (�����ұ��أ�����Ҳ�������ȫ�֣�)
-        
-        // --- ����� ---
+        // 2. 绑定传感器接收器 (左侧环境类、右侧安全类，双重查找-局部+全局)
+
+        // --- 左侧环境传感器 ---
         Transform leftFrame = FindFrame("LeftFrame");
         if (leftFrame != null)
         {
-            // ��Ϊ���� ChargerSensorDataReceiver ���
+            // 遍历所有子物体的 ChargerSensorDataReceiver 组件
             var leftReceivers = leftFrame.GetComponentsInChildren<ChargerSensorDataReceiver>();
-            Debug.Log($"[SensorDataDisplay] �� LeftFrame ���ҵ� {leftReceivers.Length} �����ݽ�����");
-            
-            // �򵥷�����ԣ���˳�����
+            Debug.Log($"[SensorDataDisplay] 在 LeftFrame 找到 {leftReceivers.Length} 个数据接收器");
+
+            // 按顺序赋值，容错处理
             int index = 0;
             foreach (var r in leftReceivers)
             {
-                // ��ʹ֮ǰ�󶨹���ҲҪ�������ã���Ϊȫ��UI���ܱ������ؽ�
-                if (index == 0) { recv_temperature = r; Debug.Log($"���¶Ƚ�������: {r.name}"); }
-                else if (index == 1) { recv_humidity = r; Debug.Log($"��ʪ�Ƚ�������: {r.name}"); }
-                else if (index == 2) { recv_airPressure = r; Debug.Log($"����ѹ��������: {r.name}"); }
+                // 赋值之前即使手动拖拽了也会重新赋值，因为要保证全局UI能正确匹配
+                if (index == 0) { recv_temperature = r; Debug.Log($"绑定温度接收器: {r.name}"); }
+                else if (index == 1) { recv_humidity = r; Debug.Log($"绑定湿度接收器: {r.name}"); }
+                else if (index == 2) { recv_airPressure = r; Debug.Log($"绑定气压接收器: {r.name}"); }
                 index++;
             }
         }
         else
         {
-            Debug.LogWarning($"[SensorDataDisplay] {name} δ�ҵ� LeftFrame (���ػ�ȫ��)");
+            Debug.LogWarning($"[SensorDataDisplay] {name} 未找到 LeftFrame (环境传感器面板)");
         }
 
-        // --- �Ҳ��� ---
+        // --- 右侧安全传感器 ---
         Transform rightFrame = FindFrame("RightFrame");
         if (rightFrame != null)
         {
             var rightReceivers = rightFrame.GetComponentsInChildren<ChargerSensorDataReceiver>();
-            Debug.Log($"[SensorDataDisplay] �� RightFrame ���ҵ� {rightReceivers.Length} �����ݽ�����");
+            Debug.Log($"[SensorDataDisplay] 在 RightFrame 找到 {rightReceivers.Length} 个数据接收器");
 
             int index = 0;
             foreach (var r in rightReceivers)
             {
-                if (index == 0) { recv_smokeDensity = r; Debug.Log($"�������������: {r.name}"); }
-                else if (index == 1) { recv_noiseLevel = r; Debug.Log($"�������������: {r.name}"); }
-                else if (index == 2) { recv_moistureData = r; Debug.Log($"�󶨻�ˮ��������: {r.name}"); }
+                if (index == 0) { recv_smokeDensity = r; Debug.Log($"绑定烟雾接收器: {r.name}"); }
+                else if (index == 1) { recv_noiseLevel = r; Debug.Log($"绑定噪音接收器: {r.name}"); }
+                else if (index == 2) { recv_moistureData = r; Debug.Log($"绑定浸水数据接收器: {r.name}"); }
                 index++;
             }
         }
         else
         {
-            Debug.LogWarning($"[SensorDataDisplay] {name} δ�ҵ� RightFrame (���ػ�ȫ��)");
+            Debug.LogWarning($"[SensorDataDisplay] {name} 未找到 RightFrame (安全传感器面板)");
         }
     }
 
-    // ���ܲ��ҿ�ܣ����ұ��أ�����ȫ��
+    // 复合型查找能力：先查局部、再查全局
     Transform FindFrame(string frameName)
     {
-        // 1. ���Ա��ز���
+        // 1. 优先查找本物体子节点
         Transform canvas = transform.Find("Canvas");
         if (canvas == null) canvas = transform.Find("ChargerUI");
         if (canvas != null)
@@ -110,18 +110,18 @@ public class SensorDataDisplay : MonoBehaviour
             if (localFrame != null) return localFrame;
         }
 
-        // 2. ����ȫ�ֲ��� (GameObject.Find)
+        // 2. 全局查找 (GameObject.Find)
         GameObject globalObj = GameObject.Find(frameName);
         if (globalObj != null)
         {
-            Debug.Log($"[SensorDataDisplay] {name} �ҵ���ȫ�� UI ����: {frameName}");
+            Debug.Log($"[SensorDataDisplay] {name} 找到全局 UI 面板: {frameName}");
             return globalObj.transform;
         }
 
         return null;
     }
 
-    // �����������󶨻����
+    // 递归查找子物体并绑定文本组件
     void BindOrFind(ref TMP_Text targetField, string childName)
     {
         if (targetField != null) return;
@@ -188,35 +188,35 @@ public class SensorDataDisplay : MonoBehaviour
             if (txt_gunStatus != null)
             {
                 if (clickGun.status.Contains("故障") || clickGun.status.Contains("损坏"))
-            {
-                txt_gunStatus.color = Color.red;
-            }
-            else
-            {
-                txt_gunStatus.color = Color.black;
+                {
+                    txt_gunStatus.color = Color.red;
+                }
+                else
+                {
+                    txt_gunStatus.color = Color.black;
+                }
             }
         }
-    }
 
-        // ��ʾ���������ݵ���������
+        // 显示传感器数据的核心逻辑
         if (sensorData != null)
         {
-            // ��ࣺ��������
-            // ʹ�� Receiver �� UpdateData ����
-            if (recv_temperature != null) recv_temperature.UpdateData("Temp", $"{sensorData.temperature:F1} C");
-            else Debug.LogWarning("recv_temperature δ�󶨣�");
+            // 左侧：环境传感器
+            // 使用 Receiver 的 UpdateData 方法赋值
+            if (recv_temperature != null) recv_temperature.UpdateData("Temp", $"{sensorData.temperature:F1} °C");
+            else Debug.LogWarning("温度接收器未绑定");
 
             if (recv_humidity != null) recv_humidity.UpdateData("Humi", $"{sensorData.humidity:F1} %");
-            if (recv_airPressure != null) recv_airPressure.UpdateData("Press", $"{sensorData.airPressure:F0}"); 
+            if (recv_airPressure != null) recv_airPressure.UpdateData("Press", $"{sensorData.airPressure:F0} hPa");
 
-            // �Ҳࣺ��ȫ���
-            if (recv_smokeDensity != null) recv_smokeDensity.UpdateData("Smoke", $"{sensorData.smokeDensity:F3}"); 
-            if (recv_noiseLevel != null) recv_noiseLevel.UpdateData("Noise", $"{sensorData.noiseLevel:F1}"); 
+            // 右侧：安全传感器
+            if (recv_smokeDensity != null) recv_smokeDensity.UpdateData("Smoke", $"{sensorData.smokeDensity:F3} %");
+            if (recv_noiseLevel != null) recv_noiseLevel.UpdateData("Noise", $"{sensorData.noiseLevel:F1} dB");
             if (recv_moistureData != null) recv_moistureData.UpdateData("Water", $"{sensorData.moisture:F1} %");
         }
         else
         {
-            Debug.LogWarning($"[SensorDataDisplay] {name} û�н��յ� SensorData ���ݣ�");
+            Debug.LogWarning($"[SensorDataDisplay] {name} 没有接收到 SensorData 数据");
         }
     }
 }

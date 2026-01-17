@@ -18,8 +18,8 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     private bool isFocused = false;
 
     [Header("绑定充电枪ID（必填）")]
-    public string gunID = "CZ-01";  
-    private StationDataGenerate dataGenerate; // ȫ��ģ�����ݽű�
+    public string gunID = "CZ-01";
+    private StationDataGenerate dataGenerate; // 全局模拟数据脚本
     private ChargingGun clickGun; // 当前点击的充电桩对应的枪数据
     private SensorData clickSensorData; // 当前点击的充电桩对应的传感器数据
 
@@ -29,7 +29,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
         sensorDataDisplay = this.GetComponent<SensorDataDisplay>();
         UIManager = GameObject.Find("UIManager").GetComponent<UIManager>();
 
-        // �Զ�����Ŀ��㣨����� Inspector ��δָ����
+        // 自动绑定目标点（如果在 Inspector 中未指定）
         if (cameraDestination == null)
         {
             cameraDestination = transform.Find("ChargerCameraPoint");
@@ -63,7 +63,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     public void OnPointerClick(PointerEventData eventData)
     {
         modelManager.Target = cameraDestination.rotation;
-        
+
         // 兼容不同的 UI 结构，有些可能是 "ChargerUI" 而不是 "Canvas"
         Transform uiCanvas = this.transform.Find("Canvas");
         if (uiCanvas == null) uiCanvas = this.transform.Find("ChargerUI");
@@ -71,34 +71,34 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
 
         modelManager.EnterChargerFocus(cameraDestination, lookAtTarget);
         isFocused = true;
-        
 
-        // �ҵ���ǰ����ĳ��׮ ��Ӧ�� ģ������
+
+        // 找到当前点击的充电桩 对应的 模拟数据
         if (dataGenerate != null && dataGenerate.allSingleChargerData != null)
         {
             // 通过 ID 查找完整的单一充电桩数据（包含枪数据和传感器数据）
             var singleData = dataGenerate.GetSingleChargerDataByID(gunID);
-            
+
             if (singleData != null)
             {
                 clickGun = singleData.gunData;
                 clickSensorData = singleData.sensorData;
-                
+
                 Debug.Log("选中充电桩：" + gunID + " 状态：" + clickGun.status);
                 // 把匹配到的枪数据和传感器数据，传给 SensorDataDisplay 显示逻辑
                 sensorDataDisplay.ShowGunDetail(clickGun, clickSensorData);
             }
             else
-        {
-                // ���ֻ�ҵ��� Guns �б�������ݣ����߼����ݣ�
-            clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
-            if (clickGun != null)
             {
-                Debug.Log("ѡ�г��׮��" + gunID + " ״̬��" + clickGun.status);
-                // ��ƥ�䵽��ǹ���ݴ������SensorDataDisplay��ʾ����
-                sensorDataDisplay.ShowGunDetail(clickGun);
+                // 如果只在 Guns 列表中找到枪数据，兜底逻辑赋值
+                clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
+                if (clickGun != null)
+                {
+                    Debug.Log("选中充电枪：" + gunID + " 状态：" + clickGun.status);
+                    // 把匹配到的枪数据传给SensorDataDisplay显示逻辑
+                    sensorDataDisplay.ShowGunDetail(clickGun);
+                }
             }
         }
     }
-}
 }
