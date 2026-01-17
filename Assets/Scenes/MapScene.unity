@@ -386,7 +386,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -833,19 +833,6 @@ MonoBehaviour:
       power: 0
       energyTotal: 0
     guns: []
-    sensorData:
-      temperature: 0
-      humidity: 0
-      moisture: 0
-      airPressure: 0
-      smokeDensity: 0
-      noiseLevel: 0
-    currentOrder:
-      orderID: 
-      userID: 
-      chargedEnergy: 0
-      amount: 0
-    faultRecords: []
   gunCount: 6
   allSingleChargerData: []
 --- !u!1 &142965692
@@ -1333,7 +1320,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "smoke\uFF1A"
+  m_text: "\u70DF\u96FE"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
   m_sharedMaterial: {fileID: -7506880214361639048, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
@@ -1342,7 +1329,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1480,7 +1467,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "ponding water\uFF1A"
+  m_text: "\u6E7F\u5EA6"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
   m_sharedMaterial: {fileID: -7506880214361639048, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
@@ -1489,7 +1476,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2102,7 +2089,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5737,7 +5724,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &980580862
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5991,7 +5978,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "noise\uFF1A"
+  m_text: "\u566A\u97F3"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
   m_sharedMaterial: {fileID: -7506880214361639048, guid: bae43a63d2654f74fb2f008bc3b59a42, type: 2}
@@ -6000,7 +5987,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6981,7 +6968,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1204729049
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8705,7 +8692,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293394188
+    rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3

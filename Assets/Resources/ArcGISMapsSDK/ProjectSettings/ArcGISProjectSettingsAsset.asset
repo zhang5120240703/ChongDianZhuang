@@ -1,15 +1,3 @@
-%YAML 1.1
-%TAG !u! tag:unity3d.com,2011:
---- !u!114 &11400000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c614a2c214f1c634dac1b68ce4624b91, type: 3}
-  m_Name: ArcGISProjectSettingsAsset
-  m_EditorClassIdentifier: 
-  apiKey: AAPTxy8BH1VEsoebNVZXo8HurNlUXv50acL1B5OWECOuSc2ZSJUoNgEqZbFuwVLctST2-CKFyx0lw0y7pHetIlwWAgfjkc4vLBnZ8SKQmYBt9s3lddKWsN9AqiKoXIZe3AE3LmFNIpZL6kXFpY4-WzKUBf2qzl_jSvvQ-PDha9TjX1B0KVIWyt5MMZTdqjEaZ3cJgRdKJpDy2xdpBi9peYkrrK2V-nWVdOCgQCnsMjJDKcI.AT1_7fa3qdTn
+version https://git-lfs.github.com/spec/v1
+oid sha256:ff19cb954c26dc9ac9d703dd8758cfd0cd569bfdbef2aaa6958113cef5afc1a0
+size 678
