@@ -89,6 +89,15 @@ public class StationDataGenerate : MonoBehaviour
     public int gunCount = 8; // 你的充电桩总数，填多少生成多少份独立数据
     public List<SingleChargerAllData> allSingleChargerData; // 所有桩的独立数据列表【核心】
 
+    // ====== 新增：传感器合理区间配置 (可在面板调节，一目了然) ======
+    [Header("传感器数值安全区间")]
+    public float tempMin = 26f; public float tempMax = 40f;
+    public float humiMin = 40f; public float humiMax = 70f;
+    public float moistMin = 25f; public float moistMax = 55f;
+    public float smokeMin = 0f; public float smokeMax = 0.06f;
+    public float pressMin = 998f; public float pressMax = 1020f;
+    public float noiseMin = 50f; public float noiseMax = 75f;
+
     int count = 0;
     void Start()
     {
@@ -104,9 +113,12 @@ public class StationDataGenerate : MonoBehaviour
             stationData.electricParams.current += UnityEngine.Random.Range(-0.1f, 0.1f);
             stationData.electricParams.power = Mathf.Round((stationData.electricParams.voltage * stationData.electricParams.current) / 1000 * 10) / 10;
             stationData.lastUpdateTime = DateTime.Now;
+            // 电压电流也做区间限制，防止数值异常
+            stationData.electricParams.voltage = Mathf.Clamp(stationData.electricParams.voltage, 370, 390);
+            stationData.electricParams.current = Mathf.Clamp(stationData.electricParams.current, 15, 40);
         }
 
-        // 【关键】每个桩的独立传感器数据 各自波动 → 不同桩的温湿度/烟雾都不一样！
+        // 【关键修复】每个桩的独立传感器数据 各自波动 + 区间锁定 → 永不负数、永不越界
         if (allSingleChargerData != null && allSingleChargerData.Count > 0)
         {
             foreach (var singleData in allSingleChargerData)
@@ -114,6 +126,18 @@ public class StationDataGenerate : MonoBehaviour
                 singleData.sensorData.temperature += UnityEngine.Random.Range(-0.15f, 0.15f);
                 singleData.sensorData.humidity += UnityEngine.Random.Range(-0.3f, 0.3f);
                 singleData.sensorData.smokeDensity += UnityEngine.Random.Range(-0.001f, 0.001f);
+                singleData.sensorData.moisture += UnityEngine.Random.Range(-0.2f, 0.2f);
+                singleData.sensorData.airPressure += UnityEngine.Random.Range(-0.5f, 0.5f);
+                singleData.sensorData.noiseLevel += UnityEngine.Random.Range(-0.3f, 0.3f);
+
+                // ========== 核心修复：数值区间锁定，彻底解决负数问题 ==========
+                singleData.sensorData.temperature = Mathf.Clamp(singleData.sensorData.temperature, tempMin, tempMax);
+                singleData.sensorData.humidity = Mathf.Clamp(singleData.sensorData.humidity, humiMin, humiMax);
+                singleData.sensorData.smokeDensity = Mathf.Clamp(singleData.sensorData.smokeDensity, smokeMin, smokeMax);
+                singleData.sensorData.moisture = Mathf.Clamp(singleData.sensorData.moisture, moistMin, moistMax);
+                singleData.sensorData.airPressure = Mathf.Clamp(singleData.sensorData.airPressure, pressMin, pressMax);
+                singleData.sensorData.noiseLevel = Mathf.Clamp(singleData.sensorData.noiseLevel, noiseMin, noiseMax);
+
                 singleData.sensorData.lastSensorUpdate = DateTime.Now;
             }
         }
@@ -159,12 +183,12 @@ public class StationDataGenerate : MonoBehaviour
 
             // ===== 3.2 单桩专属传感器数据 - 独立随机，每个桩温湿度/烟雾都不同 =====
             singleData.sensorData = new SensorData();
-            singleData.sensorData.temperature = UnityEngine.Random.Range(26, 40);
-            singleData.sensorData.humidity = UnityEngine.Random.Range(40, 70);
-            singleData.sensorData.moisture = UnityEngine.Random.Range(25, 55);
-            singleData.sensorData.airPressure = UnityEngine.Random.Range(998, 1020);
-            singleData.sensorData.smokeDensity = UnityEngine.Random.Range(0, 0.06f);
-            singleData.sensorData.noiseLevel = UnityEngine.Random.Range(50, 75);
+            singleData.sensorData.temperature = UnityEngine.Random.Range(tempMin, tempMax);
+            singleData.sensorData.humidity = UnityEngine.Random.Range(humiMin, humiMax);
+            singleData.sensorData.moisture = UnityEngine.Random.Range(moistMin, moistMax);
+            singleData.sensorData.airPressure = UnityEngine.Random.Range(pressMin, pressMax);
+            singleData.sensorData.smokeDensity = UnityEngine.Random.Range(smokeMin, smokeMax);
+            singleData.sensorData.noiseLevel = UnityEngine.Random.Range(noiseMin, noiseMax);
             singleData.sensorData.lastSensorUpdate = DateTime.Now;
 
             // ===== 3.3 单桩专属故障记录 - 独立随机 =====
