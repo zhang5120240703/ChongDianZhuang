@@ -33,11 +33,27 @@ public class SensorDataDisplay : MonoBehaviour
     public ChargerSensorDataReceiver recv_noiseLevel;    // 噪音水平
     public ChargerSensorDataReceiver recv_moistureData;  // 浸水数据
 
+    // ========== 核心新增变量 ==========
+    // 全局存储 当前选中的充电枪数据 + 传感器数据，供Update持续刷新
+    private ChargingGun currentSelectGun;
+    private SensorData currentSensorData;
+
     // 自动绑定 UI 核心逻辑
     void Start()
     {
         // 执行自动绑定 UI
         AutoBindUI();
+    }
+
+    // ========== 新增核心方法 ==========
+    // Unity每一帧执行，持续刷新UI和传感器数据
+    void Update()
+    {
+        // 有选中的充电枪数据，才执行刷新逻辑
+        if (currentSelectGun != null)
+        {
+            RefreshGunAndSensorData();
+        }
     }
 
     void AutoBindUI()
@@ -51,20 +67,14 @@ public class SensorDataDisplay : MonoBehaviour
         BindOrFind(ref txt_currentPower, "CurrentPower");
 
         // 2. 绑定传感器接收器 (左侧环境类、右侧安全类，双重查找-局部+全局)
-
-        // --- 左侧环境传感器 ---
         Transform leftFrame = FindFrame("LeftFrame");
         if (leftFrame != null)
         {
-            // 遍历所有子物体的 ChargerSensorDataReceiver 组件
             var leftReceivers = leftFrame.GetComponentsInChildren<ChargerSensorDataReceiver>();
             Debug.Log($"[SensorDataDisplay] 在 LeftFrame 找到 {leftReceivers.Length} 个数据接收器");
-
-            // 按顺序赋值，容错处理
             int index = 0;
             foreach (var r in leftReceivers)
             {
-                // 赋值之前即使手动拖拽了也会重新赋值，因为要保证全局UI能正确匹配
                 if (index == 0) { recv_temperature = r; Debug.Log($"绑定温度接收器: {r.name}"); }
                 else if (index == 1) { recv_humidity = r; Debug.Log($"绑定湿度接收器: {r.name}"); }
                 else if (index == 2) { recv_airPressure = r; Debug.Log($"绑定气压接收器: {r.name}"); }
@@ -76,13 +86,11 @@ public class SensorDataDisplay : MonoBehaviour
             Debug.LogWarning($"[SensorDataDisplay] {name} 未找到 LeftFrame (环境传感器面板)");
         }
 
-        // --- 右侧安全传感器 ---
         Transform rightFrame = FindFrame("RightFrame");
         if (rightFrame != null)
         {
             var rightReceivers = rightFrame.GetComponentsInChildren<ChargerSensorDataReceiver>();
             Debug.Log($"[SensorDataDisplay] 在 RightFrame 找到 {rightReceivers.Length} 个数据接收器");
-
             int index = 0;
             foreach (var r in rightReceivers)
             {
@@ -101,7 +109,6 @@ public class SensorDataDisplay : MonoBehaviour
     // 复合型查找能力：先查局部、再查全局
     Transform FindFrame(string frameName)
     {
-        // 1. 优先查找本物体子节点
         Transform canvas = transform.Find("Canvas");
         if (canvas == null) canvas = transform.Find("ChargerUI");
         if (canvas != null)
@@ -110,7 +117,6 @@ public class SensorDataDisplay : MonoBehaviour
             if (localFrame != null) return localFrame;
         }
 
-        // 2. 全局查找 (GameObject.Find)
         GameObject globalObj = GameObject.Find(frameName);
         if (globalObj != null)
         {
@@ -139,7 +145,6 @@ public class SensorDataDisplay : MonoBehaviour
         }
         return null;
     }
-
 
     public void Initialize(string sensorName, float value)
     {
@@ -172,47 +177,48 @@ public class SensorDataDisplay : MonoBehaviour
         }
     }
 
-    //接收到匹配的充电枪数据，显示逻辑
+    // 点击充电桩时调用：只赋值，不刷新 → 刷新逻辑交给Update
     public void ShowGunDetail(ChargingGun clickGun, SensorData sensorData = null)
     {
-        // 关键修改：每次点击时重新尝试绑定 UI，因为全局 UI 可能随时变化，或者 Start 时还没准备好
+        // 每次点击重新绑定UI，防止UI动态变化失效
         AutoBindUI();
+        // 核心：把点击的数据赋值给全局变量，交给Update刷新
+        currentSelectGun = clickGun;
+        currentSensorData = sensorData;
+    }
 
-        if (clickGun != null)
+    // 封装所有显示逻辑，供Update调用，每一帧刷新最新数据
+    private void RefreshGunAndSensorData()
+    {
+        // 刷新充电枪基础信息
+        if (txt_gunID != null) txt_gunID.text = currentSelectGun.gunID;
+        if (txt_gunStatus != null) txt_gunStatus.text = currentSelectGun.status;
+        if (txt_connectorType != null) txt_connectorType.text = currentSelectGun.connectorType;
+        if (txt_currentPower != null) txt_currentPower.text = currentSelectGun.currentPower.ToString("F1") + " kW";
+
+        // 充电枪状态颜色逻辑
+        if (txt_gunStatus != null)
         {
-            if (txt_gunID != null) txt_gunID.text = clickGun.gunID;
-            if (txt_gunStatus != null) txt_gunStatus.text = clickGun.status;
-            if (txt_connectorType != null) txt_connectorType.text = clickGun.connectorType;
-            if (txt_currentPower != null) txt_currentPower.text = clickGun.currentPower.ToString("F1") + " kW";
-
-            if (txt_gunStatus != null)
+            if (currentSelectGun.status.Contains("故障") || currentSelectGun.status.Contains("损坏"))
             {
-                if (clickGun.status.Contains("故障") || clickGun.status.Contains("损坏"))
-                {
-                    txt_gunStatus.color = Color.red;
-                }
-                else
-                {
-                    txt_gunStatus.color = Color.black;
-                }
+                txt_gunStatus.color = Color.red;
+            }
+            else
+            {
+                txt_gunStatus.color = Color.black;
             }
         }
 
-        // 显示传感器数据的核心逻辑
-        if (sensorData != null)
+        // 刷新传感器实时数据
+        if (currentSensorData != null)
         {
-            // 左侧：环境传感器
-            // 使用 Receiver 的 UpdateData 方法赋值
-            if (recv_temperature != null) recv_temperature.UpdateData("Temp", $"{sensorData.temperature:F1} °C");
-            else Debug.LogWarning("温度接收器未绑定");
+            if (recv_temperature != null) recv_temperature.UpdateData("温度", $"{currentSensorData.temperature:F1} °C");
+            if (recv_humidity != null) recv_humidity.UpdateData("湿度", $"{currentSensorData.humidity:F1} %");
+            if (recv_airPressure != null) recv_airPressure.UpdateData("气压", $"{currentSensorData.airPressure:F0} hPa");
 
-            if (recv_humidity != null) recv_humidity.UpdateData("Humi", $"{sensorData.humidity:F1} %");
-            if (recv_airPressure != null) recv_airPressure.UpdateData("Press", $"{sensorData.airPressure:F0} hPa");
-
-            // 右侧：安全传感器
-            if (recv_smokeDensity != null) recv_smokeDensity.UpdateData("Smoke", $"{sensorData.smokeDensity:F3} %");
-            if (recv_noiseLevel != null) recv_noiseLevel.UpdateData("Noise", $"{sensorData.noiseLevel:F1} dB");
-            if (recv_moistureData != null) recv_moistureData.UpdateData("Water", $"{sensorData.moisture:F1} %");
+            if (recv_smokeDensity != null) recv_smokeDensity.UpdateData("烟雾浓度", $"{currentSensorData.smokeDensity:F3} %");
+            if (recv_noiseLevel != null) recv_noiseLevel.UpdateData("噪音水平", $"{currentSensorData.noiseLevel:F1} dB");
+            if (recv_moistureData != null) recv_moistureData.UpdateData("浸水数据", $"{currentSensorData.moisture:F1} %");
         }
         else
         {

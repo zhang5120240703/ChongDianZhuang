@@ -67,8 +67,8 @@ public class OrderInfo
 [System.Serializable]
 public class FaultRecord
 {
-    public string faultCode;
-    public string description;
+    public string faultCode;//错误码
+    public string description;//错误描述
     public DateTime occurTime;
     public string severity; // 严重程度
 }
