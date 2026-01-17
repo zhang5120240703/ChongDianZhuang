@@ -89,6 +89,7 @@ public class StationDataGenerate : MonoBehaviour
     public int gunCount = 8; // 你的充电桩总数，填多少生成多少份独立数据
     public List<SingleChargerAllData> allSingleChargerData; // 所有桩的独立数据列表【核心】
 
+    int count = 0;
     void Start()
     {
         GenerateAllSimulateData();
@@ -189,5 +190,18 @@ public class StationDataGenerate : MonoBehaviour
     {
         if (allSingleChargerData == null || allSingleChargerData.Count == 0) return null;
         return allSingleChargerData.Find(x => x.gunData.gunID == gunID);
+    }
+
+    public int GetOutOfWarrantyChargerCount()
+    {
+        count = 0;
+        foreach (var singleData in allSingleChargerData)
+        {
+            if (singleData.gunData.status.Contains("故障停机(脱保老化)"))
+            {
+                count++;
+            }
+        }
+        return count;
     }
 }
