@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 public class NexusBrainLink : MonoBehaviour
 {
     [Header("云端大脑 WebSocket 地址")]
-    public string cloudBrainUrl = "ws://127.0.0.1:8000/ws/twin-ui"; // 局域网测试填电脑IP
+    public string cloudBrainUrl; // 局域网测试填电脑IP
 
     // 拖拽挂载你的 UI 与 3D 控制器
     [Header("全息躯体控制器")]
