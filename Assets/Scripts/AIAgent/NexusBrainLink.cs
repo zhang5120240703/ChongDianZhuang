@@ -98,6 +98,36 @@ public class NexusBrainLink : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 供其他脚本调用：将 Unity 的实时传感器数据通过 WebSocket 发送给 Python 大脑
+    /// </summary>
+    public void SendTelemetryData(string deviceId, SensorData sensorData)
+    {
+        if (_webSocket != null && _webSocket.State == WebSocketState.Open)
+        {
+            // 组装成 JSON 格式
+            var telemetryPayload = new
+            {
+                type = "telemetry",
+                device_id = deviceId,
+                data = new
+                {
+                    temperature = sensorData.temperature,
+                    humidity = sensorData.humidity,
+                    smokeDensity = sensorData.smokeDensity,
+                    voltage_v = 750.0, // 补充大模型图谱需要的电气特征
+                    voltage_ripple_noise_mv = UnityEngine.Random.Range(10, 50)
+                }
+            };
+
+            string jsonString = JsonConvert.SerializeObject(telemetryPayload);
+            var buffer = Encoding.UTF8.GetBytes(jsonString);
+
+            // 异步发送数据，不阻塞主线程
+            _webSocket.SendAsync(new ArraySegment<byte>(buffer), WebSocketMessageType.Text, true, _cts.Token);
+        }
+    }
+
     private void OnDestroy()
     {
         _cts?.Cancel();

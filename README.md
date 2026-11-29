@@ -1,3 +1,16 @@
+## 运行数字孪生与 DeepSeek 诊断
+
+克隆项目后拉取 Git LFS 资产，并用 Unity `2022.3.62f1c1` 打开项目。在运行场景副本前，用 .NET 10 SDK 启动本机诊断服务。
+
+```powershell
+git lfs pull
+.\Tools\DeepSeekDiagnosis\Start.ps1
+```
+
+打开并运行 `Assets/Scenes/MapScene_DigitalTwin.unity`，第一次在右下角「AI 诊断」输入自己的 DeepSeek API Key 并保存，再选中充电桩并点击「开始诊断」。Windows 会为当前用户保存密钥，需要修改时点击「更换 API Key」。 [诊断服务说明](Tools/DeepSeekDiagnosis/README.md)
+
+## Git 操作说明
+
 建议转换为Code模式观看  
 
 首先下载安装好git后，右键你的unity项目地址，选择git bush here

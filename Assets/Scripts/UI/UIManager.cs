@@ -14,6 +14,8 @@ public class UIManager : MonoBehaviour
 
     public GameObject ChargerCanvans;
 
+    internal OptimizedUIRuntime Dashboard { get; set; }
+
     public ChargingFieldData chargingFieldData = null;
 
     //编辑模式切换到地图模式时调用此方法
@@ -38,7 +40,7 @@ public class UIManager : MonoBehaviour
         Frame.SetActive(false);
         ReturnMapButton.SetActive(true);
         // ========== 核心修复：增加空值判断，避免空指针报错 ==========
-        if (chargingFieldData != null)
+        if (Dashboard == null && chargingFieldData != null)
         {
             chargingFieldData.AutoBindUI();  // 绑定UI
             chargingFieldData.FillFieldDataToUI(); // 填充数据

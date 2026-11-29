@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.UIElements;
 
 public class ModelManager : MonoBehaviour
 {
@@ -36,6 +35,13 @@ public class ModelManager : MonoBehaviour
     public float dragSpeed = 2f;
 
     private bool isInEditMode = false;
+    private bool movingCamera;
+    private bool movingModel;
+    private bool draggingModel;
+
+    public bool IsInEditMode => isInEditMode;
+    public bool IsTransitioning => movingCamera || movingModel;
+    public bool CanFocusCharger => isInEditMode && !isInChargerFocus && !IsTransitioning;
     private Vector3 dragOffset;
     private Plane dragPlane = new Plane(Vector3.up, Vector3.zero);
 
@@ -77,7 +83,7 @@ public class ModelManager : MonoBehaviour
 
     void Update()
     {
-        if (isInEditMode && !isInChargerFocus)
+        if (CanFocusCharger)
         {
             HandleDrag();
         }
@@ -85,7 +91,7 @@ public class ModelManager : MonoBehaviour
     // 当图标被点击时，调用此方法开始编辑
     public void StartEditing()
     {
-        if (isInEditMode) return;
+        if (isInEditMode || IsTransitioning) return;
 
         isInEditMode = true;
 
@@ -133,16 +139,20 @@ public class ModelManager : MonoBehaviour
     // 处理模型的拖拽逻辑
     private void HandleDrag()
     {
+        if (!Input.GetMouseButton(0)) draggingModel = false;
         if (Input.GetMouseButtonDown(0))
         {
+            draggingModel = false;
+            if (UIManager.Dashboard?.IsPointerOverDashboard() == true) return;
+
             Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
             if (dragPlane.Raycast(ray, out float enter))
             {
-                Vector3 hitPoint = ray.GetPoint(enter);
-                dragOffset = miniatureModel.position - hitPoint;
+                draggingModel = true;
+                dragOffset = miniatureModel.position - ray.GetPoint(enter);
             }
         }
-        else if (Input.GetMouseButton(0))
+        else if (draggingModel)
         {
             Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
             if (dragPlane.Raycast(ray, out float enter))
@@ -157,7 +167,9 @@ public class ModelManager : MonoBehaviour
     // 返回按钮的方法
     public void ExitEditing()
     {
-        if (!isInEditMode) return;
+        if (!isInEditMode || IsTransitioning) return;
+
+        draggingModel = false;
 
         isInEditMode = false;
 
@@ -198,7 +210,9 @@ public class ModelManager : MonoBehaviour
     //进入充电桩特写状态
     public void EnterChargerFocus(Transform cameraDestination, Transform lookAtTarget)
     {
-        if (isInChargerFocus) return;
+        if (!CanFocusCharger) return;
+
+        draggingModel = false;
 
         isInChargerFocus = true;
 
@@ -221,7 +235,7 @@ public class ModelManager : MonoBehaviour
 
     public void ExitChargerFocus()
     {
-        if (!isInChargerFocus) return;
+        if (!isInChargerFocus || IsTransitioning) return;
 
         isInChargerFocus = false;
 
@@ -248,6 +262,7 @@ public class ModelManager : MonoBehaviour
         AnimationCurve curve
     )
     {
+        movingCamera = true;
         float elapsedTime = 0f;
 
         while (elapsedTime < duration)
@@ -264,6 +279,7 @@ public class ModelManager : MonoBehaviour
         // 确保摄像机精确到达目标位置
         mainCamera.transform.position = endPos;
         mainCamera.transform.rotation = endRot;
+        movingCamera = false;
     }
 
     // 一个通用的模型移动和缩放协程
@@ -277,6 +293,7 @@ public class ModelManager : MonoBehaviour
         float duration
     )
     {
+        movingModel = true;
         float elapsedTime = 0f;
 
         while (elapsedTime < duration)
@@ -295,5 +312,6 @@ public class ModelManager : MonoBehaviour
         miniatureModel.position = endPos;
         miniatureModel.rotation = endRot;
         miniatureModel.localScale = endScale;
+        movingModel = false;
     }
 }

@@ -66,13 +66,17 @@ public class MapCameraController : MonoBehaviour
     private Plane dragPlane;
     private Vector3 lastMousePosition;
     private float currentModelDistance;
+    private OptimizedUIRuntime dashboard;
     private float targetFOV;
     private float targetOrthoSize;
     private Vector2 originalPitchLimit; // 用于保存地图模式的原始抬头限制
 
+    public bool isWatching = false;
+
     void Start()
     {
         modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
+        dashboard = FindObjectOfType<OptimizedUIRuntime>();
         cam = GetComponent<Camera>();
         if (cam == null)
         {
@@ -106,7 +110,8 @@ public class MapCameraController : MonoBehaviour
     void Update()
     {
         //如果处于充电桩特写模式，则不响应其他输入
-        if (modelManager.isInChargerFocus)
+        if (modelManager.isInChargerFocus || modelManager.IsTransitioning ||
+            (dashboard != null && dashboard.isActiveAndEnabled && modelManager.IsInEditMode))
         {
             return;
         }
@@ -137,7 +142,7 @@ public class MapCameraController : MonoBehaviour
 
     void HandleRotation()
     {
-        if (Input.GetMouseButtonDown(1))
+        if (Input.GetMouseButtonDown(1) && dashboard?.IsPointerOverDashboard() != true)
         {
             isRotating = true;
             Cursor.lockState = CursorLockMode.Locked;
@@ -163,7 +168,7 @@ public class MapCameraController : MonoBehaviour
 
     void HandleDrag()
     {
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0) && dashboard?.IsPointerOverDashboard() != true)
         {
             Ray ray = cam.ScreenPointToRay(Input.mousePosition);
             if (dragPlane.Raycast(ray, out float enter))
@@ -276,7 +281,7 @@ public class MapCameraController : MonoBehaviour
     void HandleZoom()
     {
         float scroll = Input.GetAxis("Mouse ScrollWheel");
-        if (scroll == 0) return;
+        if (scroll == 0 || dashboard?.IsPointerOverDashboard() == true) return;
 
         if (cam.orthographic)
         {

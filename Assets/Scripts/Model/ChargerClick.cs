@@ -14,20 +14,15 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
     [Tooltip("相机需要看向的点")]
     public Transform lookAtTarget;
 
-    // 添加该布尔变量用于脚本内部判断聚焦状态
-    private bool isFocused = false;
-
     [Header("绑定充电枪ID（必填）")]
     public string gunID = "CZ-01";
     private StationDataGenerate dataGenerate; // 全局模拟数据脚本
-    private ChargingGun clickGun; // 当前点击的充电桩对应的枪数据
-    private SensorData clickSensorData; // 当前点击的充电桩对应的传感器数据
 
     void Start()
     {
-        modelManager = GameObject.Find("ModelManager").GetComponent<ModelManager>();
-        sensorDataDisplay = this.GetComponent<SensorDataDisplay>();
-        UIManager = GameObject.Find("UIManager").GetComponent<UIManager>();
+        if (modelManager == null) modelManager = FindObjectOfType<ModelManager>();
+        if (sensorDataDisplay == null) sensorDataDisplay = GetComponent<SensorDataDisplay>();
+        if (UIManager == null) UIManager = FindObjectOfType<UIManager>();
 
         // 自动绑定目标点（如果在 Inspector 中未指定）
         if (cameraDestination == null)
@@ -62,43 +57,28 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (eventData.button == PointerEventData.InputButton.Left) Focus();
+    }
+
+    public void Focus()
+    {
+        if (!isActiveAndEnabled || modelManager == null || !modelManager.CanFocusCharger ||
+            UIManager == null || cameraDestination == null) return;
+
+        var dashboard = UIManager.Dashboard;
+        Transform uiCanvas = transform.Find("Canvas") ?? transform.Find("ChargerUI");
+        UIManager.ChargerCanvans = dashboard == null && uiCanvas != null ? uiCanvas.gameObject : null;
         modelManager.Target = cameraDestination.rotation;
-
-        // 兼容不同的 UI 结构，有些可能是 "ChargerUI" 而不是 "Canvas"
-        Transform uiCanvas = this.transform.Find("Canvas");
-        if (uiCanvas == null) uiCanvas = this.transform.Find("ChargerUI");
-        if (uiCanvas != null) UIManager.ChargerCanvans = uiCanvas.gameObject;
-
         modelManager.EnterChargerFocus(cameraDestination, lookAtTarget);
-        isFocused = true;
-
-
-        // 找到当前点击的充电桩 对应的 模拟数据
-        if (dataGenerate != null && dataGenerate.allSingleChargerData != null)
+        if (dashboard != null)
         {
-            // 通过 ID 查找完整的单一充电桩数据（包含枪数据和传感器数据）
-            var singleData = dataGenerate.GetSingleChargerDataByID(gunID);
-
-            if (singleData != null)
-            {
-                clickGun = singleData.gunData;
-                clickSensorData = singleData.sensorData;
-
-                Debug.Log("选中充电桩：" + gunID + " 状态：" + clickGun.status);
-                // 把匹配到的枪数据和传感器数据，传给 SensorDataDisplay 显示逻辑
-                sensorDataDisplay.ShowGunDetail(clickGun, clickSensorData);
-            }
-            else
-            {
-                // 如果只在 Guns 列表中找到枪数据，兜底逻辑赋值
-                clickGun = dataGenerate.stationData.guns.Find(g => g.gunID == gunID);
-                if (clickGun != null)
-                {
-                    Debug.Log("选中充电枪：" + gunID + " 状态：" + clickGun.status);
-                    // 把匹配到的枪数据传给SensorDataDisplay显示逻辑
-                    sensorDataDisplay.ShowGunDetail(clickGun);
-                }
-            }
+            dashboard.SelectCharger(gunID);
+            return;
         }
+
+        var singleData = dataGenerate != null ? dataGenerate.GetSingleChargerDataByID(gunID) : null;
+        var gun = singleData?.gunData ?? dataGenerate?.stationData?.guns?.Find(item => item.gunID == gunID);
+        if (gun != null && sensorDataDisplay != null)
+            sensorDataDisplay.ShowGunDetail(gun, singleData?.sensorData);
     }
 }

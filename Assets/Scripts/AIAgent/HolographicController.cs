@@ -59,4 +59,35 @@ public class HolographicController : MonoBehaviour
             Debug.LogError($"[Holo-System] 渲染管线崩溃: {e.Message}");
         }
     }
+
+    /// <summary>
+    /// 供外部（如“返回”按钮或退出模式脚本）调用：重置 AI 面板
+    /// </summary>
+    public void ResetAnalysisText()
+    {
+        // 1. 重置 UI 文本
+        if (statusText != null)
+        {
+            statusText.text = "> Nexus-Prime:\n分析记录";
+        }
+
+        // ==========================================
+        // [架构师附赠的高级体验]：顺手把发红的 Cube 变回白色
+        // 这样你下次点进去别的桩，它就不会残留上一次的红光了
+        // ==========================================
+        try
+        {
+            GameObject targetComponent = GameObject.Find("PCB_Component_MOSFET");
+            if (targetComponent != null)
+            {
+                Renderer renderer = targetComponent.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    renderer.material.color = Color.white;
+                    if (renderer.material.HasProperty("_BaseColor")) renderer.material.SetColor("_BaseColor", Color.white);
+                }
+            }
+        }
+        catch { }
+    }
 }

@@ -6,6 +6,10 @@ Logs/
 obj/
 Temp/
 *.csproj
+!Tools/DeepSeekDiagnosis/DeepSeekDiagnosis.csproj
+Tools/DeepSeekDiagnosis/bin/
+.env
+.env.*
 *.sln
 .vs/
 ./Library/

@@ -135,23 +135,28 @@ public class OverviewData : MonoBehaviour
 
         foreach (var singleData in StationDataGenerate.allSingleChargerData)
         {
-            float singleHealth = 100;
-            // 故障停机 → 健康度直接扣50
-            if (singleData.gunData.status.Contains("故障"))
-                singleHealth -= 50;
-            // 温度越高 健康度越低
-            singleHealth -= Mathf.Clamp((singleData.sensorData.temperature - 25) * 2, 0, 30);
-            // 烟雾浓度越高 健康度越低
-            singleHealth -= Mathf.Clamp(singleData.sensorData.smokeDensity * 1000, 0, 15);
-            // 湿度越高 健康度越低
-            singleHealth -= Mathf.Clamp((singleData.sensorData.humidity - 40) * 1, 0, 15);
-
-            // 健康度保底0
-            singleHealth = Mathf.Clamp(singleHealth, 0, 100);
-            totalHealth += singleHealth;
+            totalHealth += GetChargerHealth(singleData);
         }
         // 返回平均值
         return totalHealth / totalCharger;
+    }
+
+    internal static float GetChargerHealth(SingleChargerAllData singleData)
+    {
+        float singleHealth = 100;
+        // 故障停机 → 健康度直接扣50
+        if (singleData.gunData.status.Contains("故障"))
+            singleHealth -= 50;
+        // 温度越高 健康度越低
+        singleHealth -= Mathf.Clamp((singleData.sensorData.temperature - 25) * 2, 0, 30);
+        // 烟雾浓度越高 健康度越低
+        singleHealth -= Mathf.Clamp(singleData.sensorData.smokeDensity * 1000, 0, 15);
+        // 湿度越高 健康度越低
+        singleHealth -= Mathf.Clamp((singleData.sensorData.humidity - 40) * 1, 0, 15);
+
+        // 健康度保底0
+        singleHealth = Mathf.Clamp(singleHealth, 0, 100);
+        return singleHealth;
     }
 
     /// <summary>

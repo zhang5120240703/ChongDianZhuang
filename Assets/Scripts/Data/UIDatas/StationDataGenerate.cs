@@ -84,6 +84,8 @@ public class SingleChargerAllData
 //自动生成模拟数据的脚本 - 生成【每个桩的独立数据】+ 单场站数据支持
 public class StationDataGenerate : MonoBehaviour
 {
+    public const float HighTemperatureThreshold = 85f;
+
     public ChargingStationData stationData; // 充电站全局汇总数据
     public int gunCount = 8; // 你的充电桩总数，填多少生成多少份独立数据
     public List<SingleChargerAllData> allSingleChargerData; // 所有桩的独立数据列表【核心】
@@ -97,7 +99,38 @@ public class StationDataGenerate : MonoBehaviour
     public float pressMin = 998f; public float pressMax = 1020f;
     public float noiseMin = 50f; public float noiseMax = 75f;
 
-    int count = 0;
+    [SerializeField] private bool balancedDemo;
+    private HashSet<string> demoChargingGuns;
+    private List<string[]> demoStationGuns;
+    private SensorData hotDemoSensor;
+    private float nextDemoSample;
+
+    internal void ConfigureDemoGuns(HashSet<string> chargingGuns, List<string[]> stationGuns)
+    {
+        demoChargingGuns = chargingGuns;
+        demoStationGuns = stationGuns;
+    }
+
+    private List<string> ChooseDemoAlerts(int count)
+    {
+        var ids = new List<string>(count);
+        for (int index = 0; index < count; index++)
+        {
+            if (demoStationGuns != null && demoStationGuns.Count >= count)
+            {
+                int site = (2 * index + 1) * demoStationGuns.Count / (2 * count);
+                var guns = demoStationGuns[site];
+                ids.Add(guns[(index + 1) % guns.Length]);
+            }
+            else
+            {
+                int gun = 1 + (2 * index + 1) * gunCount / (2 * count);
+                ids.Add("CZ-" + gun.ToString("D2"));
+            }
+        }
+        return ids;
+    }
+
     void Start()
     {
         GenerateAllSimulateData();
@@ -105,6 +138,12 @@ public class StationDataGenerate : MonoBehaviour
 
     void Update()
     {
+        if (balancedDemo)
+        {
+            if (Time.unscaledTime < nextDemoSample) return;
+            nextDemoSample = Time.unscaledTime + 1f;
+        }
+
         // 全局数据轻微波动
         if (stationData != null && stationData.electricParams != null)
         {
@@ -130,7 +169,10 @@ public class StationDataGenerate : MonoBehaviour
                 singleData.sensorData.noiseLevel += UnityEngine.Random.Range(-0.3f, 0.3f);
 
                 // 数值区间锁定，彻底解决负数问题
-                singleData.sensorData.temperature = Mathf.Clamp(singleData.sensorData.temperature, tempMin, tempMax);
+                bool isHotDemo = singleData.sensorData == hotDemoSensor;
+                singleData.sensorData.temperature = isHotDemo
+                    ? Mathf.Clamp(singleData.sensorData.temperature, HighTemperatureThreshold + 1f, HighTemperatureThreshold + 4f)
+                    : Mathf.Clamp(singleData.sensorData.temperature, tempMin, tempMax);
                 singleData.sensorData.humidity = Mathf.Clamp(singleData.sensorData.humidity, humiMin, humiMax);
                 singleData.sensorData.smokeDensity = Mathf.Clamp(singleData.sensorData.smokeDensity, smokeMin, smokeMax);
                 singleData.sensorData.moisture = Mathf.Clamp(singleData.sensorData.moisture, moistMin, moistMax);
@@ -138,6 +180,20 @@ public class StationDataGenerate : MonoBehaviour
                 singleData.sensorData.noiseLevel = Mathf.Clamp(singleData.sensorData.noiseLevel, noiseMin, noiseMax);
 
                 singleData.sensorData.lastSensorUpdate = DateTime.Now;
+
+                /*// ==========================================
+                // [架构师新增]：向云端大脑发送高危遥测数据
+                // 为了避免一秒钟发几百条把网络卡死，我们只在温度异常(>80度)时，才向外发送
+                // ==========================================
+                if (singleData.sensorData.temperature > 80f)
+                {
+                    NexusBrainLink brainLink = FindObjectOfType<NexusBrainLink>();
+                    if (brainLink != null)
+                    {
+                        // 发送当前这个故障桩的 ID 和 传感器数据
+                        brainLink.SendTelemetryData(singleData.gunData.gunID, singleData.sensorData);
+                    }
+                }*/
             }
         }
     }
@@ -166,6 +222,10 @@ public class StationDataGenerate : MonoBehaviour
         string[] faultDesc = { "模块老化，功率偏低", "温度过高预警", "通信故障，数据中断", "接口接触不良" };
         string[] severity = { "轻微", "中等", "严重", "紧急" };
 
+        int demoFaultCount = balancedDemo && gunCount >= 10 ? Mathf.Max(1, Mathf.RoundToInt(gunCount * .03f)) : 0;
+        int demoAlertCount = demoFaultCount + (balancedDemo && gunCount >= 6 ? 1 : 0);
+        var demoAlerts = ChooseDemoAlerts(demoAlertCount);
+
         for (int i = 1; i <= gunCount; i++)
         {
             // 创建单桩完整数据对象
@@ -174,15 +234,29 @@ public class StationDataGenerate : MonoBehaviour
             singleData.gunData = new ChargingGun();
             singleData.gunData.gunID = "CZ-" + i.ToString("D2");
             int stateRan = UnityEngine.Random.Range(1, 11);
-            if (stateRan <= 5) singleData.gunData.status = "正常充电";
-            else if (stateRan <= 8) singleData.gunData.status = "待机闲置";
-            else singleData.gunData.status = "故障停机(脱保老化)";
+            bool fault = stateRan > 8;
+            bool charging = stateRan <= 5;
+            bool hot = false;
+            if (balancedDemo)
+            {
+                int alert = demoAlerts.IndexOf(singleData.gunData.gunID);
+                fault = alert >= 0 && alert < demoFaultCount;
+                hot = alert >= 0 && alert == demoFaultCount;
+                charging = demoChargingGuns?.Contains(singleData.gunData.gunID) ?? (i % 2 == 1);
+            }
+            singleData.gunData.status = fault ? "故障停机(脱保老化)" : charging ? "正常充电" : "待机闲置";
             singleData.gunData.connectorType = UnityEngine.Random.Range(1, 3) == 1 ? "国标直流快充" : "交流慢充";
-            singleData.gunData.currentPower = singleData.gunData.status.Contains("正常") ? UnityEngine.Random.Range(15, 60) : 0;
+            singleData.gunData.currentPower = charging && !fault ? UnityEngine.Random.Range(15, 60) : 0;
 
             // ===== 3.2 单桩专属传感器数据 - 独立随机 =====
             singleData.sensorData = new SensorData();
-            singleData.sensorData.temperature = UnityEngine.Random.Range(tempMin, tempMax);
+            float startingTempMax = balancedDemo && (!charging || fault) ? Mathf.Lerp(tempMin, tempMax, .65f) : tempMax;
+            singleData.sensorData.temperature = UnityEngine.Random.Range(tempMin, startingTempMax);
+            if (hot)
+            {
+                hotDemoSensor = singleData.sensorData;
+                hotDemoSensor.temperature = UnityEngine.Random.Range(HighTemperatureThreshold + 1f, HighTemperatureThreshold + 4f);
+            }
             singleData.sensorData.humidity = UnityEngine.Random.Range(humiMin, humiMax);
             singleData.sensorData.moisture = UnityEngine.Random.Range(moistMin, moistMax);
             singleData.sensorData.airPressure = UnityEngine.Random.Range(pressMin, pressMax);
@@ -192,15 +266,16 @@ public class StationDataGenerate : MonoBehaviour
 
             // ===== 3.3 单桩专属故障记录 - 独立随机 =====
             singleData.faultData = new List<FaultRecord>();
-            int faultCount = UnityEngine.Random.Range(0, 3);
+            int faultCount = balancedDemo ? (fault || hot ? 1 : 0) : UnityEngine.Random.Range(0, 3);
             for (int j = 0; j < faultCount; j++)
             {
+                int recordIndex = hot ? 1 : j;
                 singleData.faultData.Add(new FaultRecord()
                 {
-                    faultCode = faultCodes[j],
-                    description = faultDesc[j],
-                    occurTime = DateTime.Now.AddDays(-UnityEngine.Random.Range(1, 10)),
-                    severity = severity[j]
+                    faultCode = faultCodes[recordIndex],
+                    description = faultDesc[recordIndex],
+                    occurTime = balancedDemo ? DateTime.Now : DateTime.Now.AddDays(-UnityEngine.Random.Range(1, 10)),
+                    severity = severity[recordIndex]
                 });
             }
             // 添加到全局列表
@@ -212,15 +287,17 @@ public class StationDataGenerate : MonoBehaviour
     public SingleChargerAllData GetSingleChargerDataByID(string gunID)
     {
         if (allSingleChargerData == null || allSingleChargerData.Count == 0) return null;
-        return allSingleChargerData.Find(x => x.gunData.gunID == gunID);
+        return allSingleChargerData.Find(x => x?.gunData?.gunID == gunID);
     }
 
     public int GetOutOfWarrantyChargerCount()
     {
-        count = 0;
+        int count = 0;
+        if (allSingleChargerData == null) return count;
+
         foreach (var singleData in allSingleChargerData)
         {
-            if (singleData.gunData.status.Contains("故障停机(脱保老化)"))
+            if (singleData?.gunData?.status?.Contains("故障停机(脱保老化)") == true)
             {
                 count++;
             }
