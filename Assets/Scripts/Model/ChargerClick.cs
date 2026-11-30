@@ -69,7 +69,7 @@ public class ChargerClick : MonoBehaviour, IPointerClickHandler
         Transform uiCanvas = transform.Find("Canvas") ?? transform.Find("ChargerUI");
         UIManager.ChargerCanvans = dashboard == null && uiCanvas != null ? uiCanvas.gameObject : null;
         modelManager.Target = cameraDestination.rotation;
-        modelManager.EnterChargerFocus(cameraDestination, lookAtTarget);
+        modelManager.EnterChargerFocus(cameraDestination, lookAtTarget, this);
         if (dashboard != null)
         {
             dashboard.SelectCharger(gunID);

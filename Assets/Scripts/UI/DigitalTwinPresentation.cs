@@ -14,6 +14,9 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
     private const int StageMask = (1 << StageLayer) | DeviceMask;
     private const float StationFrameWidth = .71f;
     private const float StationFrameHeight = .72f;
+    private const float ChargerApproach = .12f;
+    private const float ChargerFrameWidth = .32f;
+    private const float ChargerFrameHeight = .42f;
     private static readonly Color Backdrop = new Color32(7, 18, 32, 255);
     private static readonly Color Mint = new Color32(117, 235, 191, 255);
     private static readonly Color Blue = new Color32(130, 193, 255, 255);
@@ -66,9 +69,6 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
         public Image Dot;
         public Image Leader;
         public Color Status;
-        public Transform CameraPoint;
-        public Vector3 OriginalPoint;
-        public Quaternion OriginalRotation;
         public GameObject Vehicle;
     }
 
@@ -185,21 +185,15 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
         }
         if (parkedVehicles != null && parkedVehicles.activeSelf == model.isInChargerFocus)
             parkedVehicles.SetActive(!model.isInChargerFocus);
-        if (model.IsTransitioning) return;
+        if (model.IsMoving) return;
         if (!initializedStation) BuildStation();
         if (!initializedStation) return;
 
         stageRoot.transform.position = inspectedModel.position + stageOffset;
         if (Mathf.Abs(lastAspect - viewCamera.aspect) > .01f && !model.isInChargerFocus)
-        {
             FrameStation();
-            PrepareDeviceViews();
-        }
 
-        if (model.isInChargerFocus && selected == null)
-            selected = FindFocusedDevice();
-        else if (!model.isInChargerFocus)
-            selected = null;
+        if (!model.isInChargerFocus) selected = null;
 
         if (Time.unscaledTime >= nextStatusUpdate)
         {
@@ -334,7 +328,6 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
         initializedStation = true;
         nextStatusUpdate = 0;
         FrameStation();
-        PrepareDeviceViews();
     }
 
     private void BuildParkedVehicles()
@@ -395,32 +388,41 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
         QualitySettings.shadowDistance = Mathf.Max(originalShadowDistance, Vector3.Distance(viewCamera.transform.position, bounds.center) + bounds.size.magnitude);
     }
 
-    private void PrepareDeviceViews()
+    internal bool TryFrameCharger(ChargerClick charger, out Pose pose, out float fieldOfView)
     {
-        foreach (var device in markers)
-        {
-            var bounds = device.Body.bounds;
-            var originalForward = device.CameraPoint.parent.rotation * device.OriginalRotation * Vector3.forward;
-            var rotation = ViewingAngle(originalForward, 10f, 13f);
-            // Keep the existing station-facing direction when the authored camera points almost vertically.
-            if (Vector3.ProjectOnPlane(originalForward, Vector3.up).sqrMagnitude < .001f)
-                rotation = ViewingAngle(model.editViewPoint.forward, 10f, 13f);
-            device.CameraPoint.SetPositionAndRotation(FittedPosition(bounds, rotation, .40f, .57f), rotation);
-        }
-    }
+        pose = default;
+        fieldOfView = 0f;
+        if (charger == null || !initializedStation || viewCamera.orthographic) return false;
+        var device = markers.Find(marker => marker.Charger == charger);
+        if (device == null) return false;
 
-    private DeviceMarker FindFocusedDevice()
-    {
-        DeviceMarker result = null;
-        float nearest = float.PositiveInfinity;
-        foreach (var device in markers)
+        var bounds = device.Body.bounds;
+        var start = viewCamera.transform.position;
+        var offset = bounds.center - start;
+        float distance = offset.magnitude;
+        if (distance <= bounds.extents.magnitude + viewCamera.nearClipPlane) return false;
+
+        var forward = offset / distance;
+        var rotation = Quaternion.LookRotation(forward, Vector3.up);
+        var right = rotation * Vector3.right;
+        var up = rotation * Vector3.up;
+        // Preserve the station viewpoint and do most of the framing with the lens.
+        float travel = Mathf.Min(distance * ChargerApproach, distance - bounds.extents.magnitude - viewCamera.nearClipPlane);
+        var position = start + forward * travel;
+        float slope = 0f;
+        foreach (var corner in Corners(bounds))
         {
-            float distance = (device.CameraPoint.position - viewCamera.transform.position).sqrMagnitude;
-            if (distance >= nearest) continue;
-            nearest = distance;
-            result = device;
+            var delta = corner - position;
+            float depth = Vector3.Dot(delta, forward);
+            float horizontal = Mathf.Abs(Vector3.Dot(delta, right)) / (depth * viewCamera.aspect * ChargerFrameWidth);
+            float vertical = Mathf.Abs(Vector3.Dot(delta, up)) / (depth * ChargerFrameHeight);
+            slope = Mathf.Max(slope, Mathf.Max(horizontal, vertical));
         }
-        return result;
+        float stationFieldOfView = viewCamera.fieldOfView;
+        fieldOfView = Mathf.Clamp(2f * Mathf.Atan(slope) * Mathf.Rad2Deg, Mathf.Min(12f, stationFieldOfView), stationFieldOfView);
+        pose = new Pose(position, rotation);
+        selected = device;
+        return true;
     }
 
     private DeviceMarker CreateDeviceMarker(ChargerClick charger, BoxCollider body, TMP_FontAsset font)
@@ -468,9 +470,7 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
         leader.rectTransform.anchoredPosition = Vector2.zero;
         return new DeviceMarker
         {
-            Charger = charger, Body = body, Label = rect, Dot = dot, Leader = leader, Status = Blue,
-            CameraPoint = charger.cameraDestination, OriginalPoint = charger.cameraDestination.localPosition,
-            OriginalRotation = charger.cameraDestination.localRotation
+            Charger = charger, Body = body, Label = rect, Dot = dot, Leader = leader, Status = Blue
         };
     }
 
@@ -519,12 +519,6 @@ public sealed class DigitalTwinPresentation : MonoBehaviour
     private void LeaveStation()
     {
         SetStationVisible(inspectedModel, false);
-        foreach (var device in markers)
-        {
-            if (device.CameraPoint == null) continue;
-            device.CameraPoint.localPosition = device.OriginalPoint;
-            device.CameraPoint.localRotation = device.OriginalRotation;
-        }
         markers.Clear();
         foreach (var (renderer, materials) in originalMaterials)
             if (renderer != null) renderer.sharedMaterials = materials;

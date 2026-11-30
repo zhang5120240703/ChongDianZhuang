@@ -37,6 +37,7 @@ public partial class OptimizedUIRuntime : MonoBehaviour
     private HolographicController hologram;
     private DeepSeekDiagnosisClient deepSeekDiagnosis;
     private GraphicRaycaster raycaster;
+    private Image stationFade;
     private PointerEventData pointer;
     private EventSystem pointerEventSystem;
     private readonly List<RaycastResult> hits = new List<RaycastResult>();
@@ -605,7 +606,26 @@ public partial class OptimizedUIRuntime : MonoBehaviour
 
         if (model.IsInEditMode) return;
         location.Marker.OpenStation();
-        if (model.IsInEditMode) pendingCharger = location.Charger;
+        if (model.IsInEditMode || model.IsTransitioning) pendingCharger = location.Charger;
+    }
+
+    internal void SetStationFade(float opacity)
+    {
+        if (stationFade == null)
+        {
+            var overlay = Empty("站点转场", transform);
+            Stretch(overlay, Vector2.zero, Vector2.zero);
+            var canvas = overlay.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 1000;
+            overlay.gameObject.AddComponent<GraphicRaycaster>();
+            stationFade = Graphic("淡入淡出遮罩", overlay, new Color32(7, 18, 32, 255), false, true);
+            Stretch(stationFade.rectTransform, Vector2.zero, Vector2.zero);
+        }
+        var color = stationFade.color;
+        color.a = opacity;
+        stationFade.color = color;
+        stationFade.transform.parent.gameObject.SetActive(opacity > 0f);
     }
 
     private void RefreshDevice()

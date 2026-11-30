@@ -68,7 +68,7 @@ public class UIClick : MonoBehaviour, IPointerClickHandler//处理点击事件的接口
         Vector3 ChargerPosition = this.transform.position;
         Quaternion ChargerRotation = this.transform.rotation;
         Debug.Log("图片被点击了");
-        ChargerScene.transform.localScale = new Vector3(1f, 1f, 1f);
+        if (!modelManager.UsesStationFade) ChargerScene.transform.localScale = Vector3.one;
 
 
         // ==========================================

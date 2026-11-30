@@ -22,13 +22,16 @@ public class ModelManager : MonoBehaviour
     public float chargerFocusDuration = 1.0f; // 特写镜头的过渡时间
     public AnimationCurve focusMovementCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
     public Quaternion Target;
+    [SerializeField] private DigitalTwinPresentation stationPresentation;
 
     // 用于存储特写镜头的状态
     public bool isInChargerFocus = false;
     private Vector3 originalCamPosForFocus;
     private Quaternion originalCamRotForFocus;
+    private float? originalFovForFocus;
 
     [Header("动画设置")]
+    [SerializeField] private bool fadeStationView;
     public float transitionDuration = 1.5f;   // 移动和缩放的总时长
 
     [Header("拖拽设置")]
@@ -37,10 +40,13 @@ public class ModelManager : MonoBehaviour
     private bool isInEditMode = false;
     private bool movingCamera;
     private bool movingModel;
+    private bool switchingStationView;
     private bool draggingModel;
 
     public bool IsInEditMode => isInEditMode;
-    public bool IsTransitioning => movingCamera || movingModel;
+    public bool IsTransitioning => switchingStationView || IsMoving;
+    internal bool IsMoving => movingCamera || movingModel;
+    internal bool UsesStationFade => fadeStationView;
     public bool CanFocusCharger => isInEditMode && !isInChargerFocus && !IsTransitioning;
     private Vector3 dragOffset;
     private Plane dragPlane = new Plane(Vector3.up, Vector3.zero);
@@ -93,8 +99,6 @@ public class ModelManager : MonoBehaviour
     {
         if (isInEditMode || IsTransitioning) return;
 
-        isInEditMode = true;
-
         //保存摄像机和模型的原始状态
         originalCamPos = mainCamera.transform.position;
         originalCamRot = mainCamera.transform.rotation;
@@ -102,14 +106,15 @@ public class ModelManager : MonoBehaviour
         originalModelRot = miniatureModel.rotation;
         originalModelScale = miniatureModel.localScale;
 
-        //隐藏原始场景和图标
-        Map.SetActive(false);
-        if (ChargerUI != null) ChargerUI.SetActive(false);
-        foreach (GameObject charger in Chargers)
+        if (fadeStationView)
         {
-            if (charger != null) charger.SetActive(false);
+            if (mainCamera.TryGetComponent<MapCameraController>(out var controller))
+                controller.StopMapMotion();
+            StartCoroutine(SwitchStationView(true));
+            return;
         }
 
+        ShowStation();
         //调用新的通用协程来移动摄像机
         StartCoroutine(MoveCamera(
             mainCamera.transform.position,
@@ -171,18 +176,13 @@ public class ModelManager : MonoBehaviour
 
         draggingModel = false;
 
-        isInEditMode = false;
-
-        //恢复显示原始场景和图标
-        Map.SetActive(true);
-        if (ChargerUI != null) ChargerUI.SetActive(true);
-        Chargers.Add(ChargerScene);
-        foreach (GameObject charger in Chargers)
+        if (fadeStationView)
         {
-            if (charger != null) charger.SetActive(true);
+            StartCoroutine(SwitchStationView(false));
+            return;
         }
-        ChargerScene = null;
 
+        ShowMap();
         //调用新的通用协程来移动摄像机
         StartCoroutine(MoveCamera(
             mainCamera.transform.position,
@@ -207,8 +207,77 @@ public class ModelManager : MonoBehaviour
         UIManager.EditToMapFrameShows();
     }
 
+    private IEnumerator SwitchStationView(bool entering)
+    {
+        switchingStationView = true;
+        var dashboard = UIManager?.Dashboard;
+        bool useOverlay = dashboard != null && dashboard.isActiveAndEnabled;
+        if (useOverlay) yield return FadeStationOverlay(dashboard, 0f, 1f, .10f);
+
+        if (entering)
+        {
+            miniatureModel.SetPositionAndRotation(editModelPosition.position, editModelPosition.rotation);
+            miniatureModel.localScale = editModelPosition.localScale;
+            mainCamera.transform.SetPositionAndRotation(editViewPoint.position, editViewPoint.rotation);
+            ShowStation();
+            UIManager.MapToEditFrameShows();
+        }
+        else
+        {
+            miniatureModel.SetPositionAndRotation(originalModelPos, originalModelRot);
+            miniatureModel.localScale = originalModelScale;
+            mainCamera.transform.SetPositionAndRotation(originalCamPos, originalCamRot);
+            ShowMap();
+            UIManager.EditToMapFrameShows();
+        }
+
+        if (useOverlay)
+        {
+            // Keep the cover opaque until the station presentation has rebuilt in LateUpdate.
+            yield return null;
+            yield return FadeStationOverlay(dashboard, 1f, 0f, .16f);
+        }
+        switchingStationView = false;
+    }
+
+    private static IEnumerator FadeStationOverlay(OptimizedUIRuntime dashboard, float from, float to, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            // Keep a partially faded frame even when a single frame takes longer than the fade.
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, duration * .5f);
+            dashboard.SetStationFade(Mathf.SmoothStep(from, to, elapsed / duration));
+            yield return null;
+        }
+    }
+
+    private void ShowStation()
+    {
+        isInEditMode = true;
+        Map.SetActive(false);
+        if (ChargerUI != null) ChargerUI.SetActive(false);
+        foreach (GameObject charger in Chargers)
+        {
+            if (charger != null) charger.SetActive(false);
+        }
+    }
+
+    private void ShowMap()
+    {
+        isInEditMode = false;
+        Map.SetActive(true);
+        if (ChargerUI != null) ChargerUI.SetActive(true);
+        Chargers.Add(ChargerScene);
+        foreach (GameObject charger in Chargers)
+        {
+            if (charger != null) charger.SetActive(true);
+        }
+        ChargerScene = null;
+    }
+
     //进入充电桩特写状态
-    public void EnterChargerFocus(Transform cameraDestination, Transform lookAtTarget)
+    public void EnterChargerFocus(Transform cameraDestination, Transform lookAtTarget, ChargerClick charger = null)
     {
         if (!CanFocusCharger) return;
 
@@ -220,14 +289,26 @@ public class ModelManager : MonoBehaviour
         originalCamPosForFocus = mainCamera.transform.position;
         originalCamRotForFocus = mainCamera.transform.rotation;
 
-        //开始平滑移动协程
+        var destination = cameraDestination.position;
+        var rotation = Target;
+        float? fieldOfView = null;
+        originalFovForFocus = null;
+        if (stationPresentation != null && stationPresentation.TryFrameCharger(charger, out var pose, out var focusFov))
+        {
+            destination = pose.position;
+            rotation = pose.rotation;
+            originalFovForFocus = mainCamera.fieldOfView;
+            fieldOfView = focusFov;
+        }
+
         StartCoroutine(MoveCamera(
-            mainCamera.transform.position,
-            mainCamera.transform.rotation,
-            cameraDestination.position,
-            Target,
+            originalCamPosForFocus,
+            originalCamRotForFocus,
+            destination,
+            rotation,
             chargerFocusDuration,
-            focusMovementCurve
+            focusMovementCurve,
+            fieldOfView
         ));
 
         UIManager.EditToChargerFrameShows();
@@ -246,7 +327,8 @@ public class ModelManager : MonoBehaviour
             originalCamPosForFocus,
             originalCamRotForFocus,
             chargerFocusDuration,
-            focusMovementCurve
+            focusMovementCurve,
+            originalFovForFocus
         ));
 
         UIManager.ChargerToEditFrameShows();
@@ -259,10 +341,12 @@ public class ModelManager : MonoBehaviour
         Vector3 endPos,
         Quaternion endRot,
         float duration,
-        AnimationCurve curve
+        AnimationCurve curve,
+        float? endFieldOfView = null
     )
     {
         movingCamera = true;
+        float startFieldOfView = mainCamera.fieldOfView;
         float elapsedTime = 0f;
 
         while (elapsedTime < duration)
@@ -272,6 +356,8 @@ public class ModelManager : MonoBehaviour
 
             mainCamera.transform.position = Vector3.Lerp(startPos, endPos, t);
             mainCamera.transform.rotation = Quaternion.Lerp(startRot, endRot, t);
+            if (endFieldOfView.HasValue)
+                mainCamera.fieldOfView = Mathf.Lerp(startFieldOfView, endFieldOfView.Value, t);
 
             yield return null;
         }
@@ -279,6 +365,7 @@ public class ModelManager : MonoBehaviour
         // 确保摄像机精确到达目标位置
         mainCamera.transform.position = endPos;
         mainCamera.transform.rotation = endRot;
+        if (endFieldOfView.HasValue) mainCamera.fieldOfView = endFieldOfView.Value;
         movingCamera = false;
     }
 

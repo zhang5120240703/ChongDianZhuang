@@ -1382,7 +1382,7 @@ MonoBehaviour:
   chargerFocusCamera: {fileID: 0}
   editViewPoint: {fileID: 0}
   editModelPosition: {fileID: 0}
-  chargerFocusDuration: 1
+  chargerFocusDuration: 0.46
   focusMovementCurve:
     serializedVersion: 2
     m_Curve:
@@ -1408,7 +1408,9 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   Target: {x: 0, y: 0, z: 0, w: 0}
+  stationPresentation: {fileID: 900000000000000018}
   isInChargerFocus: 0
+  fadeStationView: 1
   transitionDuration: 1.5
   dragSpeed: 2
 --- !u!4 &994688405

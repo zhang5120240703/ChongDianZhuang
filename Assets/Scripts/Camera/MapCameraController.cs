@@ -132,6 +132,21 @@ public class MapCameraController : MonoBehaviour
     }
 
     #region --- µØÍ¼Ä£Ê½Âß¼­ ---
+    internal void StopMapMotion()
+    {
+        if (isRotating)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        isRotating = isDragging = false;
+        currentRotation = targetRotation = transform.eulerAngles;
+        if (cam.orthographic)
+            targetOrthoSize = cam.orthographicSize;
+        else
+            targetFOV = cam.fieldOfView;
+    }
+
     void HandleMapInput()
     {
         HandleRotation();
